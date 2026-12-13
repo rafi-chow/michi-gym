@@ -1,0 +1,14 @@
+{
+  "name": "Michi Gym",
+  "short_name": "Michi Gym",
+  "description": "Michi's Mon/Wed/Fri workout",
+  "display": "standalone",
+  "start_url": ".",
+  "scope": ".",
+  "background_color": "#121016",
+  "theme_color": "#121016",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

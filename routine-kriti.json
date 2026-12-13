@@ -1,0 +1,1455 @@
+{
+  "version": 1,
+  "people": [
+    {
+      "id": "kriti",
+      "name": "Kriti",
+      "displayName": "Michi",
+      "days": [
+        {
+          "id": "monday",
+          "weekday": 1,
+          "name": "Monday",
+          "title": "Glute heavy + back + abs",
+          "warmup": {
+            "name": "Warm-up",
+            "durationMin": 5,
+            "optional": false,
+            "steps": [
+              "2 min incline treadmill walk or bike",
+              "Bodyweight glute bridge x10",
+              "Bodyweight hip hinge (hands on hips, hips back) x10",
+              "Dead bug x6/side",
+              "1 light ramp set of the day's first exercise at ~50% of working weight x8"
+            ]
+          },
+          "finisher": {
+            "name": "Incline treadmill walk",
+            "optional": true,
+            "durationMin": [
+              5,
+              8
+            ],
+            "cue": "Optional finisher, only if time/energy. Skip freely. Never cut the abs block or first two lifts for it."
+          },
+          "exercises": [
+            {
+              "id": "smith-hip-thrust",
+              "name": "Smith hip thrust",
+              "image": "assets/smith.webp",
+              "imageNote": "smith illustration",
+              "sets": 3,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "smith-plates",
+                "value": 25,
+                "unit": "lb",
+                "label": "plates +25 lb (total approx 40-45 lb; Smith bar counterbalanced ~15-20 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Upper back on bench, vertical shins at top, chin tucked, ribs down, pause and squeeze 1s at lockout. Bring barbell pad.",
+              "sub": {
+                "name": "Dumbbell hip thrust",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration",
+                "sets": 3,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "single-dumbbell",
+                  "value": 30,
+                  "unit": "lb",
+                  "label": "30 lb single dumbbell on hips, pad/towel under it"
+                },
+                "weightStep": 5,
+                "cue": "Upper back on bench, vertical shins, pause/squeeze at lockout",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "dumbbell-rdl",
+              "name": "Dumbbell Romanian deadlift",
+              "image": "assets/dumbbell-bench.webp",
+              "imageNote": "dumbbell-bench illustration reused for dumbbell hinge work",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "per-hand",
+                "value": 15,
+                "unit": "lb",
+                "label": "15 lb per hand"
+              },
+              "weightStep": 2.5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "rdl-range",
+                "detail": "RDL-range: capable at top of range (12/12 clean) adds +2.5 lb/hand by default, or +5 lb/hand if RPE<=7 toggle confirmed after final set (per-session flag, expires next session); goal resets to range bottom after weight increase."
+              },
+              "optional": false,
+              "cue": "Soft knees fixed, hips travel back, DBs skim thighs, flat back, stop when hips stop moving back",
+              "sub": {
+                "name": "Cable pull-through",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 30,
+                  "unit": "lb",
+                  "label": "30 lb stack"
+                },
+                "weightStep": 5,
+                "cue": "Rope between legs, hinge and squeeze",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "machine-hip-abduction",
+              "name": "Machine hip abduction",
+              "image": "assets/hip-abduction.webp",
+              "imageNote": "hip-abduction illustration",
+              "sets": 3,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 60,
+                "unit": "lb",
+                "label": "60 lb stack"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Lean torso slightly forward, push knees out, pause 1s at end range, control return",
+              "sub": {
+                "name": "Cable hip abduction",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 3,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 10,
+                  "unit": "lb",
+                  "label": "10-15 lb stack, ankle strap"
+                },
+                "weightStep": 2.5,
+                "cue": "Ankle strap, push leg out to side, pause, control return",
+                "restSec": 60,
+                "restBetweenLegsSec": 60,
+                "perSide": true,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "lat-pulldown",
+              "name": "Lat pulldown",
+              "image": "assets/lat-pulldown.webp",
+              "imageNote": "lat-pulldown illustration",
+              "sets": 3,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 55,
+                "unit": "lb",
+                "label": "55 lb"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Full stretch at top, pull bar to upper chest, ribs down, no swinging",
+              "sub": {
+                "name": "Seated row machine",
+                "image": "assets/seated-row.webp",
+                "imageNote": "seated-row illustration",
+                "sets": 3,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 50,
+                  "unit": "lb",
+                  "label": "50 lb"
+                },
+                "weightStep": 5,
+                "cue": "Chest tall, pull elbows back, squeeze shoulder blades",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "dumbbell-curl",
+              "name": "Dumbbell curl",
+              "image": "assets/dumbbell-bench.webp",
+              "imageNote": "dumbbell-bench illustration reused for dumbbell arm work",
+              "sets": 2,
+              "repRange": [
+                10,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "per-hand",
+                "value": 10,
+                "unit": "lb",
+                "label": "10 lb per hand"
+              },
+              "weightStep": 2.5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": true,
+              "cue": "Elbows pinned, full stretch, no shoulder swing",
+              "sub": {
+                "name": "Cable curl",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 20,
+                  "unit": "lb",
+                  "label": "20 lb"
+                },
+                "weightStep": 2.5,
+                "cue": "Elbows pinned, full stretch, no shoulder swing",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "cable-crunch",
+              "name": "Cable crunch",
+              "image": "assets/cable-station.webp",
+              "imageNote": "cable-station illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 35,
+                "unit": "lb",
+                "label": "35 lb stack"
+              },
+              "weightStep": 2.5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Kneel facing stack, rope at forehead, flex spine (ribs to pelvis), hips stay fixed",
+              "sub": {
+                "name": "Ab crunch machine",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration reused for ab crunch machine",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 40,
+                  "unit": "lb",
+                  "label": "40 lb"
+                },
+                "weightStep": 5,
+                "cue": "Flex spine, ribs to pelvis, hips fixed",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "reverse-crunch",
+              "name": "Reverse crunch",
+              "image": "assets/captains-chair.webp",
+              "imageNote": "captains-chair illustration reused as floor-core illustration",
+              "sets": 2,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "bodyweight",
+                "value": 0,
+                "unit": "lb",
+                "label": "bodyweight"
+              },
+              "weightStep": 0,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "bodyweight-tempo",
+                "detail": "Bodyweight-tempo: capable at top of range advances tempo step (step 1: 3s eccentric; step 2: straighten legs), goalReps resets to range bottom on each step advance; terminal phase: +2 reps goal each capable session, display current step. No weight added."
+              },
+              "optional": false,
+              "cue": "Lying on floor/bench, curl pelvis off floor, posterior tilt, lower slowly, no swinging",
+              "sub": {
+                "name": "Dead bug",
+                "image": "assets/captains-chair.webp",
+                "imageNote": "captains-chair illustration reused as floor-core illustration",
+                "sets": 2,
+                "repRange": [
+                  8,
+                  8
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "bodyweight",
+                  "value": 0,
+                  "unit": "lb",
+                  "label": "bodyweight"
+                },
+                "weightStep": 0,
+                "cue": "Lower back glued to floor, exhale as limbs extend",
+                "restSec": 45,
+                "restBetweenLegsSec": 45,
+                "perSide": true,
+                "progression": {
+                  "type": "bodyweight-tempo",
+                  "detail": "Bodyweight-tempo: capable at top of range advances to slower-tempo step, goalReps resets to range bottom on step advance; terminal phase: +2 reps/side goal each capable session, display current step. No weight added."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "wednesday",
+          "weekday": 3,
+          "name": "Wednesday",
+          "title": "Glute single-leg + chest/shoulders + abs",
+          "warmup": {
+            "name": "Warm-up",
+            "durationMin": 5,
+            "optional": false,
+            "steps": [
+              "2 min incline treadmill walk or bike",
+              "Bodyweight glute bridge x10",
+              "Bodyweight hip hinge (hands on hips, hips back) x10",
+              "Dead bug x6/side",
+              "1 light ramp set of the day's first exercise at ~50% of working weight x8"
+            ]
+          },
+          "finisher": {
+            "name": "Incline treadmill walk",
+            "optional": true,
+            "durationMin": [
+              5,
+              8
+            ],
+            "cue": "Optional finisher, only if time/energy. Skip freely. Never cut the abs block or first two lifts for it."
+          },
+          "exercises": [
+            {
+              "id": "dumbbell-hip-thrust",
+              "name": "Dumbbell hip thrust",
+              "image": "assets/dumbbell-bench.webp",
+              "imageNote": "dumbbell-bench illustration",
+              "sets": 2,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "single-dumbbell",
+                "value": 30,
+                "unit": "lb",
+                "label": "30 lb single dumbbell on hips"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Upper back on bench, vertical shins, pause/squeeze at lockout",
+              "sub": {
+                "name": "Smith hip thrust",
+                "image": "assets/smith.webp",
+                "imageNote": "smith illustration",
+                "sets": 2,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "smith-plates",
+                  "value": 25,
+                  "unit": "lb",
+                  "label": "plates +25 lb (total approx 40-45 lb; Smith bar counterbalanced ~15-20 lb)"
+                },
+                "weightStep": 5,
+                "cue": "Upper back on bench, vertical shins at top, chin tucked, ribs down, pause and squeeze 1s at lockout. Bring barbell pad.",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "split-squat",
+              "name": "Glute-biased split squat",
+              "image": "assets/split-squat-bench.webp",
+              "imageNote": "split-squat-bench illustration",
+              "sets": 2,
+              "repRange": [
+                8,
+                10
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "bodyweight",
+                "value": 0,
+                "unit": "lb",
+                "label": "bodyweight"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": 60,
+              "perSide": true,
+              "progression": {
+                "type": "load-first",
+                "detail": "Load-first: bodyweight 2x8-10/leg. When both legs capable at 8 AND balance-confirm toggle confirmed (shown after final set, persisted per exercise, reset if load changes) AND week 2+ (prior history count>=1 completed non-substituted non-skipped split-squat sessions at session start), add 10 lb/hand before reps, goal resets to 8, then double progression 8->9->10->weight +5 lb/hand. If capable but balance not confirmed, goal holds at 8 (no rep advance, no load) until confirmed."
+              },
+              "optional": false,
+              "cue": "Long stride, torso leaned slightly forward, front shin near-vertical, push through front heel",
+              "sub": {
+                "name": "High step-up",
+                "image": "assets/split-squat-bench.webp",
+                "imageNote": "split-squat-bench illustration",
+                "sets": 2,
+                "repRange": [
+                  8,
+                  10
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "bodyweight",
+                  "value": 0,
+                  "unit": "lb",
+                  "label": "bodyweight"
+                },
+                "weightStep": 5,
+                "cue": "Bench/box ~knee height, minimal push-off from trailing leg",
+                "restSec": 60,
+                "restBetweenLegsSec": 60,
+                "perSide": true,
+                "progression": {
+                  "type": "load-first",
+                  "detail": "Load-first: bodyweight 2x8-10/leg. When both legs capable at 8 AND balance-confirm toggle confirmed (shown after final set, persisted per exercise, reset if load changes) AND week 2+ (prior history count>=1 completed non-substituted non-skipped split-squat sessions at session start), add 10 lb/hand before reps, goal resets to 8, then double progression 8->9->10->weight +5 lb/hand. If capable but balance not confirmed, goal holds at 8 (no rep advance, no load) until confirmed."
+                }
+              }
+            },
+            {
+              "id": "cable-kickback",
+              "name": "Cable kickback",
+              "image": "assets/cable-station.webp",
+              "imageNote": "cable-station illustration",
+              "sets": 2,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 15,
+                "unit": "lb",
+                "label": "15 lb stack"
+              },
+              "weightStep": 2.5,
+              "restSec": 45,
+              "restBetweenLegsSec": 45,
+              "perSide": true,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Slight forward lean, brace core, kick back from the hip, no lower-back arch or swinging. Bring own ankle strap.",
+              "sub": {
+                "name": "Machine hip abduction",
+                "image": "assets/hip-abduction.webp",
+                "imageNote": "hip-abduction illustration",
+                "sets": 2,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 60,
+                  "unit": "lb",
+                  "label": "60 lb stack"
+                },
+                "weightStep": 5,
+                "cue": "Lean torso slightly forward, push knees out, pause 1s at end range",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "seated-leg-curl",
+              "name": "Seated leg curl",
+              "image": "assets/leg-curl.webp",
+              "imageNote": "leg-curl illustration",
+              "sets": 2,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 50,
+                "unit": "lb",
+                "label": "50 lb stack"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Full range, 2s eccentric, hips pressed into pad (lying variant fine if that's what's there)",
+              "sub": {
+                "name": "Dumbbell Romanian deadlift",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration reused for dumbbell hinge work",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "per-hand",
+                  "value": 15,
+                  "unit": "lb",
+                  "label": "15 lb per hand"
+                },
+                "weightStep": 2.5,
+                "cue": "Soft knees fixed, hips travel back, DBs skim thighs, flat back",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "rdl-range",
+                  "detail": "RDL-range: capable at top of range (12/12 clean) adds +2.5 lb/hand by default, or +5 lb/hand if RPE<=7 toggle confirmed after final set (per-session flag, expires next session); goal resets to range bottom after weight increase."
+                }
+              }
+            },
+            {
+              "id": "chest-press",
+              "name": "Chest press machine",
+              "image": "assets/chest-press.webp",
+              "imageNote": "chest-press illustration",
+              "sets": 3,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 40,
+                "unit": "lb",
+                "label": "40 lb"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Shoulder blades back/down, press without shrugging, controlled return",
+              "sub": {
+                "name": "Dumbbell bench press",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration",
+                "sets": 3,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "per-hand",
+                  "value": 15,
+                  "unit": "lb",
+                  "label": "15 lb per hand"
+                },
+                "weightStep": 2.5,
+                "cue": "Shoulder blades back/down, press without shrugging, controlled return",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "cable-lateral-raise",
+              "name": "Cable lateral raise",
+              "image": "assets/cable-station.webp",
+              "imageNote": "cable-station illustration",
+              "sets": 2,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 7.5,
+                "unit": "lb",
+                "label": "7.5 lb"
+              },
+              "weightStep": 2.5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Slight lean away from stack, lead with elbow, raise to shoulder height only",
+              "sub": {
+                "name": "Dumbbell lateral raise",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration reused for dumbbell shoulder work",
+                "sets": 2,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "per-hand",
+                  "value": 8,
+                  "unit": "lb",
+                  "label": "8 lb per hand"
+                },
+                "weightStep": 2.5,
+                "cue": "Lead with elbow, raise to shoulder height only",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "triceps-pushdown",
+              "name": "Cable triceps pushdown",
+              "image": "assets/cable-station.webp",
+              "imageNote": "cable-station illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 25,
+                "unit": "lb",
+                "label": "25 lb"
+              },
+              "weightStep": 2.5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": true,
+              "cue": "Elbows pinned to ribs, full lockout, rope or straight bar",
+              "sub": {
+                "name": "Dumbbell overhead extension",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration reused for dumbbell arm work",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "single-dumbbell",
+                  "value": 15,
+                  "unit": "lb",
+                  "label": "15 lb single dumbbell"
+                },
+                "weightStep": 2.5,
+                "cue": "Elbows pinned, full lockout overhead",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "captains-chair-knee-raise",
+              "name": "Captain's chair knee raise",
+              "image": "assets/captains-chair.webp",
+              "imageNote": "captains-chair illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "bodyweight",
+                "value": 0,
+                "unit": "lb",
+                "label": "bodyweight"
+              },
+              "weightStep": 0,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "bodyweight-tempo",
+                "detail": "Bodyweight-tempo: capable at top of range advances step (step 1: straighten legs; step 2: slow eccentric), goalReps resets to range bottom on each step advance; terminal phase: +2 reps goal each capable session, display current step. No weight added."
+              },
+              "optional": false,
+              "cue": "Posterior tilt first (curl pelvis up), no swinging, lower slowly",
+              "sub": {
+                "name": "Lying leg raise",
+                "image": "assets/captains-chair.webp",
+                "imageNote": "captains-chair illustration reused as floor-core illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "bodyweight",
+                  "value": 0,
+                  "unit": "lb",
+                  "label": "bodyweight"
+                },
+                "weightStep": 0,
+                "cue": "Hands under hips, lower back pressed down",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "bodyweight-tempo",
+                  "detail": "Bodyweight-tempo: capable at top of range advances step (step 1: straighten legs; step 2: slow eccentric), goalReps resets to range bottom on each step advance; terminal phase: +2 reps goal each capable session, display current step. No weight added."
+                }
+              }
+            },
+            {
+              "id": "dead-bug",
+              "name": "Dead bug",
+              "image": "assets/captains-chair.webp",
+              "imageNote": "captains-chair illustration reused as floor-core illustration",
+              "sets": 2,
+              "repRange": [
+                8,
+                8
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "bodyweight",
+                "value": 0,
+                "unit": "lb",
+                "label": "bodyweight"
+              },
+              "weightStep": 0,
+              "restSec": 45,
+              "restBetweenLegsSec": 45,
+              "perSide": true,
+              "progression": {
+                "type": "bodyweight-tempo",
+                "detail": "Bodyweight-tempo: capable at top of range advances to slower-tempo step, goalReps resets to range bottom on step advance; terminal phase: +2 reps/side goal each capable session, display current step. No weight added."
+              },
+              "optional": false,
+              "cue": "Lower back glued to floor, exhale as limbs extend, extend opposite arm/leg fully",
+              "sub": {
+                "name": "Plank",
+                "image": "assets/captains-chair.webp",
+                "imageNote": "captains-chair illustration reused as floor-core illustration",
+                "sets": 2,
+                "repRange": [
+                  30,
+                  45
+                ],
+                "unit": "seconds",
+                "load": {
+                  "kind": "bodyweight",
+                  "value": 0,
+                  "unit": "lb",
+                  "label": "bodyweight"
+                },
+                "weightStep": 0,
+                "cue": "Straight line head to heels, ribs down, glutes squeezed",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "bodyweight-tempo",
+                  "detail": "Seconds progression: capable = every set >= goalSeconds; goalSeconds advances +5s per capable session to range top, then tempo/hold step. goalSeconds stored in goals sub-goal key, init = range bottom seconds."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "friday",
+          "weekday": 5,
+          "name": "Friday",
+          "title": "Thrust/hinge + back/chest + quad maintenance + abs",
+          "warmup": {
+            "name": "Warm-up",
+            "durationMin": 5,
+            "optional": false,
+            "steps": [
+              "2 min incline treadmill walk or bike",
+              "Bodyweight glute bridge x10",
+              "Bodyweight hip hinge (hands on hips, hips back) x10",
+              "Dead bug x6/side",
+              "1 light ramp set of the day's first exercise at ~50% of working weight x8"
+            ]
+          },
+          "finisher": {
+            "name": "Incline treadmill walk",
+            "optional": true,
+            "durationMin": [
+              5,
+              8
+            ],
+            "cue": "Optional finisher, only if time/energy. Skip freely. Never cut the abs block or first two lifts for it."
+          },
+          "exercises": [
+            {
+              "id": "smith-hip-thrust",
+              "name": "Smith hip thrust",
+              "image": "assets/smith.webp",
+              "imageNote": "smith illustration",
+              "sets": 3,
+              "repRange": [
+                8,
+                10
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "smith-plates",
+                "value": 35,
+                "unit": "lb",
+                "label": "plates +35 lb (total approx 50-55 lb; Smith bar counterbalanced ~15-20 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 120,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Same setup as Monday, heavier day: upper back on bench, vertical shins, chin tucked, ribs down, pause/squeeze lockout. Bring barbell pad.",
+              "sub": {
+                "name": "Dumbbell hip thrust",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration",
+                "sets": 3,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "single-dumbbell",
+                  "value": 35,
+                  "unit": "lb",
+                  "label": "35 lb single dumbbell on hips"
+                },
+                "weightStep": 5,
+                "cue": "Upper back on bench, vertical shins, pause/squeeze at lockout",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "dumbbell-rdl",
+              "name": "Dumbbell Romanian deadlift",
+              "image": "assets/dumbbell-bench.webp",
+              "imageNote": "dumbbell-bench illustration reused for dumbbell hinge work",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "per-hand",
+                "value": 15,
+                "unit": "lb",
+                "label": "15 lb per hand"
+              },
+              "weightStep": 2.5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "rdl-range",
+                "detail": "RDL-range: capable at top of range (12/12 clean) adds +2.5 lb/hand by default, or +5 lb/hand if RPE<=7 toggle confirmed after final set (per-session flag, expires next session); goal resets to range bottom after weight increase."
+              },
+              "optional": false,
+              "cue": "Hips back, flat back, DBs skim legs (17.5-20 lb/hand if Monday felt easy)",
+              "sub": {
+                "name": "Cable pull-through",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 30,
+                  "unit": "lb",
+                  "label": "30 lb stack"
+                },
+                "weightStep": 5,
+                "cue": "Rope between legs, hinge and squeeze",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "machine-hip-abduction",
+              "name": "Machine hip abduction",
+              "image": "assets/hip-abduction.webp",
+              "imageNote": "hip-abduction illustration",
+              "sets": 3,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 65,
+                "unit": "lb",
+                "label": "65 lb stack"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Lean slightly forward, push knees out, pause end range, control return",
+              "sub": {
+                "name": "Cable hip abduction",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 3,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 10,
+                  "unit": "lb",
+                  "label": "10-15 lb stack, ankle strap"
+                },
+                "weightStep": 2.5,
+                "cue": "Ankle strap, push leg out to side, pause, control return",
+                "restSec": 60,
+                "restBetweenLegsSec": 60,
+                "perSide": true,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "leg-press",
+              "name": "Leg press",
+              "image": "assets/leg-press.webp",
+              "imageNote": "leg-press illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "leg-press-note",
+                "value": null,
+                "unit": "lb",
+                "label": "Plate-loaded 45 deg: sled + 50 lb plates (total approx 90-140 lb); selectorized seated: pin 90-110 lb. Adjust by RPE."
+              },
+              "weightStep": 10,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "leg-press-10",
+                "detail": "Leg-press-10: capable at top of range (12/12 clean) adds +10 lb, goal resets to range bottom. Do not add sets (quad maintenance dose)."
+              },
+              "optional": false,
+              "cue": "Feet high and wide on plate to bias glutes, knees track over toes, no lockout slam. Quad maintenance dose - do not add sets.",
+              "sub": {
+                "name": "Goblet squat",
+                "image": "assets/split-squat-bench.webp",
+                "imageNote": "split-squat-bench illustration reused for goblet squat",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "single-dumbbell",
+                  "value": 20,
+                  "unit": "lb",
+                  "label": "20 lb single dumbbell at chest"
+                },
+                "weightStep": 5,
+                "cue": "Maintenance dose only, knees track over toes",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "seated-row",
+              "name": "Seated row machine",
+              "image": "assets/seated-row.webp",
+              "imageNote": "seated-row illustration",
+              "sets": 3,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 50,
+                "unit": "lb",
+                "label": "50 lb"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Chest tall, pull elbows back, squeeze shoulder blades, full stretch return",
+              "sub": {
+                "name": "Seated cable row",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 3,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 50,
+                  "unit": "lb",
+                  "label": "50 lb, V-bar"
+                },
+                "weightStep": 5,
+                "cue": "Chest tall, pull elbows back, squeeze shoulder blades, full stretch return",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "pec-deck",
+              "name": "Pec deck",
+              "image": "assets/pec-deck.webp",
+              "imageNote": "pec-deck illustration",
+              "sets": 2,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 40,
+                "unit": "lb",
+                "label": "40 lb"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Slight bend in elbows fixed, squeeze chest, controlled stretch",
+              "sub": {
+                "name": "Dumbbell fly",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration reused for dumbbell chest work",
+                "sets": 2,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "per-hand",
+                  "value": 10,
+                  "unit": "lb",
+                  "label": "10 lb per hand"
+                },
+                "weightStep": 2.5,
+                "cue": "Slight bend in elbows fixed, squeeze chest, controlled stretch",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "rear-delt-fly",
+              "name": "Rear-delt fly",
+              "image": "assets/pec-deck.webp",
+              "imageNote": "pec-deck illustration reused - same machine, reversed for rear-delt fly",
+              "sets": 2,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 35,
+                "unit": "lb",
+                "label": "35 lb"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Chest on pad (same pec deck machine, reversed), lead with elbows, no shrugging",
+              "sub": {
+                "name": "Cable face pull",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 25,
+                  "unit": "lb",
+                  "label": "25 lb, rope to forehead"
+                },
+                "weightStep": 2.5,
+                "cue": "Rope to forehead, lead with elbows, no shrugging",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "cable-crunch",
+              "name": "Cable crunch",
+              "image": "assets/cable-station.webp",
+              "imageNote": "cable-station illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 35,
+                "unit": "lb",
+                "label": "35 lb stack"
+              },
+              "weightStep": 2.5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Kneel facing stack, rope at forehead, flex spine, hips fixed",
+              "sub": {
+                "name": "Ab crunch machine",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration reused for ab crunch machine",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 40,
+                  "unit": "lb",
+                  "label": "40 lb"
+                },
+                "weightStep": 5,
+                "cue": "Flex spine, ribs to pelvis, hips fixed",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
+                }
+              }
+            },
+            {
+              "id": "pallof-press",
+              "name": "Pallof press",
+              "image": "assets/cable-station.webp",
+              "imageNote": "cable-station illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 15,
+                "unit": "lb",
+                "label": "15 lb stack"
+              },
+              "weightStep": 2.5,
+              "restSec": 45,
+              "restBetweenLegsSec": 45,
+              "perSide": true,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression with extra capable condition: capable requires every set reps >= goal reps on both sides AND no-rotation toggle confirmed after final set; reps at goal but not confirmed -> goal holds at top, weight unchanged, retry next session. Weight += weightStep only after capable at top of range, goal resets to range bottom."
+              },
+              "optional": false,
+              "cue": "Cable at chest height, press straight out, resist rotation, ribs down",
+              "sub": {
+                "name": "Plank",
+                "image": "assets/captains-chair.webp",
+                "imageNote": "captains-chair illustration reused as floor-core illustration",
+                "sets": 2,
+                "repRange": [
+                  30,
+                  45
+                ],
+                "unit": "seconds",
+                "load": {
+                  "kind": "bodyweight",
+                  "value": 0,
+                  "unit": "lb",
+                  "label": "bodyweight"
+                },
+                "weightStep": 0,
+                "cue": "Straight line head to heels, ribs down, glutes squeezed",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "bodyweight-tempo",
+                  "detail": "Seconds progression: capable = every set >= goalSeconds; goalSeconds advances +5s per capable session to range top, then tempo/hold step. goalSeconds stored in goals sub-goal key, init = range bottom seconds."
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rafi",
+      "name": "Rafi",
+      "displayName": "Rafi",
+      "days": []
+    }
+  ]
+}

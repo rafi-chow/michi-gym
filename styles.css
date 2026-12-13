@@ -1,0 +1,84 @@
+:root{
+  --bg:#121016; --surface:#1E1A2E; --surface-2:#2A2340;
+  --text:#FFF7FB; --text-muted:#C9BFD6;
+  --accent:#FFB7D5; --on-accent:#1A1025; --accent-2:#A8D8FF;
+  --success:#9FE8B1; --border:#4A3F66;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,"SF Pro",Roboto,system-ui,sans-serif;
+  font-size:17px; line-height:1.45;
+  padding:env(safe-area-inset-top) 20px calc(20px + env(safe-area-inset-bottom));
+}
+#app{max-width:480px;margin:0 auto;padding:16px 0 32px}
+h1{font-size:32px;font-weight:800;line-height:1.15;margin:12px 0}
+h2{font-size:24px;font-weight:700;line-height:1.2;margin:16px 0 8px}
+.display{font-size:44px;font-weight:800;line-height:1.05;margin:16px 0;text-align:center}
+.muted{color:var(--text-muted);font-size:14px;font-weight:500}
+.center{text-align:center}
+button,a.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:56px;min-width:56px;padding:12px 20px;margin:12px 0;
+  border-radius:16px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);
+  font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;width:100%;
+}
+button.primary,a.btn.primary{background:var(--accent);color:var(--on-accent);min-height:64px;border:none}
+button.quiet{background:transparent;color:var(--text-muted)}
+button:disabled{opacity:.45}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;margin:12px 0}
+.day-card.today{background:var(--surface-2);border:2px solid var(--accent)}
+.chip{display:inline-block;background:var(--accent);color:var(--on-accent);border-radius:999px;
+  padding:2px 12px;font-size:14px;font-weight:800;margin-left:8px}
+img.hero{width:100%;border-radius:20px;display:block}
+img.machine{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;display:block}
+.progress{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:8px 0}
+.progress>div{height:100%;background:var(--accent-2);transition:width .3s}
+.stepper{display:flex;align-items:center;gap:12px;margin:12px 0}
+.stepper button{width:56px;flex:0 0 56px;font-size:28px;margin:0}
+.stepper .value{flex:1;text-align:center;font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.stepper input{flex:1;text-align:center;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;
+  background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;min-height:64px;width:100%}
+.set-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:8px 12px;margin:12px 0;min-height:56px}
+.set-row.done{border-color:var(--success)}
+.set-row.current{border-color:var(--accent)}
+.goal{font-weight:700}
+.cue{color:var(--text-muted)}
+.howto{border-color:var(--accent-2);color:var(--accent-2)}
+/* barbell press animation: 3 poses crossfade */
+.press-anim{position:relative;width:min(320px,85vw);aspect-ratio:1;margin:8px auto}
+.press-anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:24px;opacity:0;animation:press-cycle 1.8s infinite}
+.press-anim img:nth-child(1){animation-delay:0s}
+.press-anim img:nth-child(2){animation-delay:.6s}
+.press-anim img:nth-child(3){animation-delay:1.2s}
+@keyframes press-cycle{0%{opacity:1}33%{opacity:1}34%{opacity:0}100%{opacity:0}}
+/* rest butterfly animation */
+.butterfly-anim{position:relative;margin:8px auto;width:min(300px,80vw)}
+.butterfly-anim img{width:100%;border-radius:24px;display:block;animation:bob 2.4s ease-in-out infinite}
+.butterfly{position:absolute;font-size:28px;color:var(--accent-2);animation:flutter 3s ease-in-out infinite}
+.butterfly.b1{top:6%;left:4%}
+.butterfly.b2{top:14%;right:6%;animation-delay:1s;color:var(--accent)}
+.butterfly.b3{bottom:10%;left:10%;animation-delay:2s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes flutter{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(14px,-18px) rotate(10deg)}}
+.timer-num{font-size:72px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;line-height:1.05}
+.ring{width:220px;height:220px;margin:12px auto;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ring-inner{width:184px;height:184px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.flash{animation:flash-bg .5s ease-in-out 3}
+@keyframes flash-bg{0%,100%{background:var(--bg)}50%{background:var(--accent)}}
+.longpress{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:16px 0}
+.longpress>div{height:100%;width:0;background:var(--accent)}
+textarea{width:100%;min-height:120px;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:16px;padding:12px;font-size:14px}
+.check-row{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;text-align:left}
+.check-row .box{width:32px;height:32px;flex:0 0 32px;border:2px solid var(--border);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-weight:800}
+.check-row.checked .box{background:var(--success);color:var(--on-accent)}
+@media (prefers-reduced-motion:reduce){
+  .press-anim img,.butterfly-anim img,.butterfly{animation:none}
+  .press-anim img:nth-child(3){opacity:1}
+}

@@ -1,0 +1,552 @@
+import {
+  createStore, applyProgression, countPriorCompleted, keyFor,
+  exportState, importState, restRemainingSec,
+} from "./logic.js";
+
+const HOWTO = {
+  "Ab crunch machine": "https://www.youtube.com/shorts/mnRhbUB3Fjs",
+  "Cable crunch": "https://youtube.com/shorts/ByZJuk85YuE?si=cHi0IlYH-C0vW8BA",
+  "Cable curl": "https://www.youtube.com/shorts/xjEoZE8f8uI",
+  "Cable face pull": "https://www.youtube.com/shorts/zW-wXxITdYg",
+  "Cable hip abduction": "https://www.youtube.com/shorts/_modKxSD9as",
+  "Cable kickback": "https://www.youtube.com/shorts/wHlFbrPaa60",
+  "Cable lateral raise": "https://www.youtube.com/shorts/9ilIKuy6B0g",
+  "Cable pull-through": "https://www.youtube.com/shorts/ihGqYlPlz3o",
+  "Cable triceps pushdown": "https://www.youtube.com/shorts/d4dHqujIyX4",
+  "Captain's chair knee raise": "https://youtube.com/shorts/0AQ4j5vu2Cw?si=3NhVk5fHjaHTVlCF",
+  "Chest press machine": "https://www.instagram.com/reel/DIXQIGEh9Ux/",
+  "Dead bug": "https://www.youtube.com/watch?v=qTkyDmkH8yo",
+  "Dumbbell Romanian deadlift": "https://www.youtube.com/shorts/hu3jRvTc_po",
+  "Dumbbell bench press": "https://www.youtube.com/shorts/uReokn5yCPk",
+  "Dumbbell curl": "https://www.youtube.com/shorts/Uw8K7SIK0Xw",
+  "Dumbbell fly": "https://www.youtube.com/shorts/rk8YayRoTRQ",
+  "Dumbbell hip thrust": "https://www.youtube.com/shorts/T4WaXJ33ELE",
+  "Dumbbell lateral raise": "https://www.youtube.com/shorts/Myim1WH6Qec",
+  "Dumbbell overhead extension": "https://www.youtube.com/shorts/b_r_LW4HEcM",
+  "Glute-biased split squat": "https://www.youtube.com/shorts/cV6bo2sGG8g",
+  "Goblet squat": "https://www.youtube.com/shorts/ABM0t-3u_Jk",
+  "High step-up": "https://www.youtube.com/results?search_query=high+step+up+glute+form+shorts",
+  "Lat pulldown": "https://www.instagram.com/reel/DbbFEmyR_pg/",
+  "Leg press": "https://www.instagram.com/reel/DYhrVOXxCql/",
+  "Lying leg raise": "https://www.youtube.com/embed/jrSWj0huh5o?feature=oembed&wmode=opaque&showinfo=0",
+  "Machine hip abduction": "https://www.youtube.com/shorts/P-HKUG7g-3c",
+  "Pallof press": "https://www.youtube.com/shorts/6q2n6pxG7jE",
+  "Pec deck": "https://www.youtube.com/shorts/a9vQ_hwIksU",
+  "Plank": "https://www.youtube.com/shorts/_zbs-1fjaog",
+  "Rear-delt fly": "https://www.youtube.com/shorts/H5UxZFl0lgk",
+  "Reverse crunch": "https://www.youtube.com/shorts/eX9vjAsdWvY",
+  "Seated cable row": "https://www.youtube.com/shorts/D49-5l63TUE",
+  "Seated leg curl": "https://www.youtube.com/shorts/xdbEG3xGLI8",
+  "Seated row machine": "https://www.instagram.com/reel/DgYYQMPS9hH/",
+  "Smith hip thrust": "https://www.youtube.com/shorts/7BVIyl4z-88"
+};
+
+const howToUrl = (ex) =>
+  ex.howToUrl || HOWTO[ex.name] ||
+  `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + " form shorts")}`;
+
+const store = createStore(localStorage);
+const app = document.getElementById("app");
+let routine = null;
+let person = null;
+let session = store.state.inProgress; // resumed session or null
+let restTimer = null;
+let wakeLock = null;
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const dayById = (id) => person.days.find((d) => d.id === id);
+const todayDay = () => person.days.find((d) => d.weekday === new Date().getDay()) || null;
+
+function persistSession() {
+  store.state.inProgress = session;
+  store.save();
+}
+function clearSession() {
+  session = null;
+  store.state.inProgress = null;
+  store.state.substitutions = {};
+  store.save();
+}
+
+function newSession(dayId) {
+  store.state.substitutions = {};
+  session = {
+    day: dayId, exerciseIdx: 0, setIdx: 0, side: null, restEndTs: null,
+    phase: "warmup", entries: {}, currentSets: [], advances: [],
+    warmupChecked: [], partial: false, startedDate: todayStr(),
+  };
+  persistSession();
+}
+
+// Effective exercise (substitution applied). Returns {ex, isSub, base}
+function effective(day, base) {
+  const subName = store.state.substitutions[keyFor(day.id, base.id)];
+  if (subName && base.sub && base.sub.name === subName) {
+    return { ex: { ...base.sub, id: base.id }, isSub: true, base };
+  }
+  return { ex: base, isSub: false, base };
+}
+
+function goalText(ex, goal) {
+  if (ex.unit === "seconds") return `${ex.sets} × ${goal.goalSeconds}s`;
+  return `${ex.sets} × ${goal.goalReps}${ex.perSide ? " / side" : ""}`;
+}
+function weightText(ex, weight) {
+  if (ex.load.kind === "bodyweight" && !(weight > 0)) return "bodyweight";
+  if (weight === null || weight === undefined) return ex.load.label;
+  const suffix = ex.load.kind === "per-hand" || (ex.progression.type === "load-first" && weight > 0)
+    ? " lb / hand" : ex.load.kind === "smith-plates" ? " lb plates" : " lb";
+  return `${weight}${suffix}`;
+}
+
+// ---------- screens ----------
+function renderWelcome() {
+  stopRest();
+  const t = todayDay();
+  const inProg = session && dayById(session.day);
+  app.innerHTML = `
+    <div class="display">hello ${esc(person.displayName)} 🦋</div>
+    <div class="press-anim" data-testid="barbell-animation" role="img" aria-label="Michi pumping a barbell overhead">
+      <img src="assets/michi-press-bottom.webp" alt="">
+      <img src="assets/michi-press-mid.webp" alt="">
+      <img src="assets/michi-press-top.webp" alt="">
+    </div>
+    ${t ? `<p class="center goal">Today: ${esc(t.name)} — ${esc(t.title)}</p>` : `<p class="center muted">Rest day — pick any workout below</p>`}
+    ${inProg ? `<button class="primary" id="continue">Continue workout (${esc(dayById(session.day).name)})</button>` : ""}
+    ${t ? `<button class="primary" id="start-today">Start ${esc(t.name)}</button>` : ""}
+    <button id="view-routine">View routine</button>
+    <button id="setup">Setup &amp; backup</button>`;
+  document.getElementById("view-routine").onclick = renderRoutine;
+  document.getElementById("setup").onclick = renderSetup;
+  const st = document.getElementById("start-today");
+  if (st) st.onclick = () => { newSession(t.id); renderWarmup(); };
+  const c = document.getElementById("continue");
+  if (c) c.onclick = resumeSession;
+}
+
+function resumeSession() {
+  if (!session) return renderWelcome();
+  if (session.phase === "warmup") return renderWarmup();
+  if (session.phase === "finisher") return renderFinisher();
+  if (session.phase === "rest" && session.restEndTs) return renderRest();
+  if (session.phase === "toggle") return renderToggle();
+  return renderExercise();
+}
+
+function renderRoutine() {
+  stopRest();
+  const today = todayDay();
+  app.innerHTML = `<h1>${esc(person.displayName)}'s week</h1>` + person.days.map((d) => `
+    <section class="card day-card ${today && d.id === today.id ? "today" : ""}" data-day="${d.id}">
+      <h2>${esc(d.name)}${today && d.id === today.id ? '<span class="chip">Today</span>' : ""}</h2>
+      <p class="muted">${esc(d.title)} · ${d.exercises.length} exercises</p>
+      <ul>${d.exercises.map((e) => `<li>${esc(e.name)} — ${e.sets} × ${e.repRange[0]}–${e.repRange[1]}${e.unit === "seconds" ? "s" : ""}${e.optional ? " (optional)" : ""}</li>`).join("")}</ul>
+      <button class="primary start-day" data-day="${d.id}">Start ${esc(d.name)}</button>
+    </section>`).join("") + `<button class="quiet" id="back">Back</button>`;
+  app.querySelectorAll(".start-day").forEach((b) => {
+    b.onclick = () => { newSession(b.dataset.day); renderWarmup(); };
+  });
+  document.getElementById("back").onclick = renderWelcome;
+}
+
+function renderWarmup() {
+  const day = dayById(session.day);
+  session.phase = "warmup"; persistSession();
+  app.innerHTML = `
+    <h1>Warm-up</h1>
+    <p class="muted">${esc(day.name)} · ${day.warmup.durationMin} min</p>
+    <div id="checks">${day.warmup.steps.map((s, i) => `
+      <button class="check-row ${session.warmupChecked.includes(i) ? "checked" : ""}" data-i="${i}">
+        <span class="box">${session.warmupChecked.includes(i) ? "✓" : ""}</span><span>${esc(s)}</span>
+      </button>`).join("")}</div>
+    <p class="muted" id="warm-progress">${session.warmupChecked.length} of ${day.warmup.steps.length}</p>
+    <button class="primary" id="start-ex">Start exercises</button>
+    <button class="quiet" id="end-early">End workout early</button>`;
+  app.querySelectorAll(".check-row").forEach((b) => {
+    b.onclick = () => {
+      const i = Number(b.dataset.i);
+      session.warmupChecked = session.warmupChecked.includes(i)
+        ? session.warmupChecked.filter((x) => x !== i) : [...session.warmupChecked, i];
+      persistSession(); renderWarmup();
+    };
+  });
+  document.getElementById("start-ex").onclick = () => {
+    session.phase = "exercise"; session.exerciseIdx = 0; session.setIdx = 0;
+    session.side = null; session.currentSets = []; persistSession(); renderExercise();
+  };
+  document.getElementById("end-early").onclick = () => endEarly();
+}
+
+function currentContext() {
+  const day = dayById(session.day);
+  const base = day.exercises[session.exerciseIdx];
+  const { ex, isSub } = effective(day, base);
+  const goal = store.getGoal(day.id, ex, isSub);
+  const weight = store.getWeight(day.id, ex, isSub);
+  return { day, base, ex, isSub, goal, weight };
+}
+
+function renderExercise() {
+  stopRest();
+  const { day, base, ex, isSub, goal, weight } = currentContext();
+  session.phase = "exercise";
+  if (ex.perSide && !session.side) session.side = "left";
+  persistSession();
+  const target = ex.unit === "seconds" ? goal.goalSeconds : goal.goalReps;
+  const setsDone = session.currentSets.length;
+  const totalUnits = ex.sets * (ex.perSide ? 2 : 1);
+  const step = ex.weightStep || 2.5;
+  app.innerHTML = `
+    <p class="muted">Exercise ${session.exerciseIdx + 1} of ${day.exercises.length} · ${esc(day.name)}</p>
+    <div class="progress"><div style="width:${(session.exerciseIdx / day.exercises.length) * 100}%"></div></div>
+    <img class="machine" src="${esc(ex.image)}" alt="${esc(ex.name)}">
+    <h1>${esc(ex.name)}${isSub ? ' <span class="chip">sub</span>' : ""}${base.optional ? ' <span class="chip">optional</span>' : ""}</h1>
+    <p class="cue">${esc(ex.cue)}</p>
+    <p class="goal">Goal: ${goalText(ex, goal)} · capable = all sets ≥ ${target}${ex.unit === "seconds" ? "s" : ""}${goal.tempoStep ? ` · tempo step ${goal.tempoStep}` : ""}</p>
+    <p class="muted">${esc(ex.load.label)}</p>
+    <div class="stepper" aria-label="Weight">
+      <button id="w-minus" aria-label="Decrease weight">−</button>
+      <input id="w-input" type="number" inputmode="decimal" step="0.5" value="${weight ?? ""}" placeholder="lb" aria-label="Weight in lb">
+      <button id="w-plus" aria-label="Increase weight">+</button>
+    </div>
+    <p class="center muted" id="w-text">${esc(weightText(ex, weight))}</p>
+    ${ex.perSide ? `<p class="center goal" id="side-label">${session.side === "left" ? "Left" : "Right"} side · set ${session.setIdx + 1} of ${ex.sets}</p>` : ""}
+    <div id="set-rows">${Array.from({ length: totalUnits }, (_, i) => {
+      const label = ex.perSide ? `Set ${Math.floor(i / 2) + 1} ${i % 2 === 0 ? "L" : "R"}` : `Set ${i + 1}`;
+      const done = i < setsDone, current = i === setsDone;
+      return `<div class="set-row ${done ? "done" : current ? "current" : ""}"><span>${label}</span>
+        <span>${done ? `✓ ${session.currentSets[i]}${ex.unit === "seconds" ? "s" : ""}` : current ? "now" : ""}</span></div>`;
+    }).join("")}</div>
+    <div class="stepper" aria-label="Reps">
+      <button id="r-minus" aria-label="Decrease reps">−</button>
+      <div class="value" id="r-value">${target}</div>
+      <button id="r-plus" aria-label="Increase reps">+</button>
+    </div>
+    <button class="primary" id="done-set">Done set ✓</button>
+    <a class="btn howto" id="howto" href="${esc(howToUrl(ex))}" target="_blank" rel="noopener">How to ▶ short video</a>
+    <div class="row">
+      <button id="sub-btn">${isSub ? "Use original" : `Sub: ${esc(base.sub.name)}`}</button>
+      <button id="skip-btn">Skip exercise</button>
+    </div>
+    <button class="quiet" id="end-early">End workout early</button>`;
+
+  let reps = target;
+  const rVal = document.getElementById("r-value");
+  document.getElementById("r-minus").onclick = () => { reps = Math.max(0, reps - 1); rVal.textContent = reps; };
+  document.getElementById("r-plus").onclick = () => { reps += 1; rVal.textContent = reps; };
+
+  const wInput = document.getElementById("w-input");
+  const setW = (v) => {
+    const num = v === "" || v === null ? null : Number(v);
+    store.setWeight(day.id, base.id, num, isSub);
+    wInput.value = num ?? "";
+    document.getElementById("w-text").textContent = weightText(ex, num);
+  };
+  wInput.onchange = () => setW(wInput.value);
+  document.getElementById("w-minus").onclick = () => setW(Math.max(0, (Number(wInput.value) || 0) - step));
+  document.getElementById("w-plus").onclick = () => setW((Number(wInput.value) || 0) + step);
+
+  document.getElementById("done-set").onclick = () => completeSet(reps);
+  document.getElementById("skip-btn").onclick = () => skipExercise();
+  document.getElementById("end-early").onclick = () => endEarly();
+  document.getElementById("sub-btn").onclick = () => {
+    const k = keyFor(day.id, base.id);
+    if (isSub) delete store.state.substitutions[k];
+    else store.state.substitutions[k] = base.sub.name;
+    store.save();
+    session.currentSets = []; session.setIdx = 0; session.side = null;
+    persistSession(); renderExercise();
+  };
+}
+
+function completeSet(reps) {
+  const { day, base, ex, isSub } = currentContext();
+  session.currentSets.push(reps);
+  const totalUnits = ex.sets * (ex.perSide ? 2 : 1);
+  const isFinalUnit = session.currentSets.length >= totalUnits;
+
+  if (isFinalUnit) {
+    session.phase = "toggle";
+    persistSession();
+    return renderToggle();
+  }
+  // rest: between legs vs between sets
+  let restSec, nextSide = session.side, nextSet = session.setIdx;
+  if (ex.perSide && session.side === "left") {
+    restSec = ex.restBetweenLegsSec ?? ex.restSec;
+    nextSide = "right";
+  } else {
+    restSec = ex.restSec;
+    nextSet = session.setIdx + 1;
+    nextSide = ex.perSide ? "left" : null;
+  }
+  session.afterRest = { setIdx: nextSet, side: nextSide };
+  startRest(restSec);
+}
+
+function startRest(restSec) {
+  session.phase = "rest";
+  session.restDuration = restSec;
+  session.restEndTs = Date.now() + restSec * 1000;
+  persistSession();
+  renderRest();
+}
+
+function stopRest() {
+  app.onpointerdown = app.onpointerup = app.onpointercancel = app.onpointerleave = null;
+  if (restTimer) { clearInterval(restTimer); restTimer = null; }
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+
+function finishRest(earlyExit) {
+  const { base } = currentContext();
+  if (earlyExit) {
+    store.state.restExitLog.push({ ts: Date.now(), exerciseId: base.id });
+    store.save();
+  }
+  stopRest();
+  if (navigator.vibrate) navigator.vibrate(200);
+  document.body.classList.add("flash");
+  setTimeout(() => document.body.classList.remove("flash"), 1600);
+  const next = session.afterRest || { setIdx: session.setIdx, side: session.side };
+  session.setIdx = next.setIdx; session.side = next.side;
+  session.restEndTs = null; session.phase = "exercise";
+  persistSession();
+  renderExercise();
+}
+
+function renderRest() {
+  const { ex } = currentContext();
+  const total = session.restDuration || ex.restSec;
+  const next = session.afterRest || {};
+  const nextLabel = ex.perSide
+    ? `Next: set ${(next.setIdx ?? session.setIdx) + 1} ${next.side === "right" ? "right" : "left"} side`
+    : `Next: set ${(next.setIdx ?? session.setIdx) + 1} of ${ex.sets}`;
+  app.innerHTML = `
+    <p class="center muted">Rest — shake it out, ${esc(person.displayName)} 🦋</p>
+    <div class="ring" id="ring"><div class="ring-inner"><div class="timer-num" id="timer">--</div></div></div>
+    <div class="butterfly-anim" data-testid="butterfly-animation">
+      <img src="assets/michi-rest-butterfly.webp" alt="Michi resting with butterflies">
+      <span class="butterfly b1">🦋</span><span class="butterfly b2">🦋</span><span class="butterfly b3">🦋</span>
+    </div>
+    <p class="center goal">${esc(nextLabel)} · ${esc(ex.name)}</p>
+    <div class="longpress"><div id="lp-bar"></div></div>
+    <p class="center muted">Emergency exit: press and hold 3 seconds</p>`;
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").then((l) => { wakeLock = l; }).catch(() => {});
+
+  const tick = () => {
+    const remain = restRemainingSec(session.restEndTs, Date.now());
+    const el = document.getElementById("timer");
+    if (!el) return stopRest();
+    el.textContent = remain;
+    const frac = total ? remain / total : 0;
+    document.getElementById("ring").style.background =
+      `conic-gradient(var(--accent-2) ${frac * 360}deg, var(--surface-2) 0deg)`;
+    if (remain <= 0) finishRest(false);
+  };
+  tick();
+  stopRestIntervalOnly();
+  restTimer = setInterval(tick, 200);
+
+  // long-press 3s emergency exit (logged); no skip control in DOM
+  let lpStart = null, lpRaf = null;
+  const bar = document.getElementById("lp-bar");
+  const lpTick = () => {
+    if (!lpStart) return;
+    const frac = (Date.now() - lpStart) / 3000;
+    bar.style.width = `${Math.min(100, frac * 100)}%`;
+    if (frac >= 1) { lpStart = null; finishRest(true); return; }
+    lpRaf = requestAnimationFrame(lpTick);
+  };
+  app.onpointerdown = () => { lpStart = Date.now(); lpTick(); };
+  app.onpointerup = app.onpointercancel = app.onpointerleave = () => {
+    lpStart = null; if (lpRaf) cancelAnimationFrame(lpRaf); bar.style.width = "0";
+  };
+}
+function stopRestIntervalOnly() { if (restTimer) { clearInterval(restTimer); restTimer = null; } }
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && session?.phase === "rest" && session.restEndTs) {
+    if (Date.now() >= session.restEndTs) finishRest(false);
+    else renderRest();
+  }
+});
+
+// Toggle screen after final set: balance / RPE / no-rotation, blocks advance.
+function toggleNeeded(ex) {
+  if (ex.progression.type === "load-first") return { kind: "balance", q: "Balance solid on both legs?" };
+  if (ex.progression.type === "rdl-range") return { kind: "rpe", q: "Felt easy? (RPE ≤ 7)" };
+  if (ex.id === "pallof-press") return { kind: "noRotation", q: "No rotation — hips stayed square?" };
+  return null;
+}
+
+function renderToggle() {
+  const { ex } = currentContext();
+  const t = toggleNeeded(ex);
+  if (!t) return finishExercise({});
+  session.phase = "toggle"; persistSession();
+  app.innerHTML = `
+    <h1 class="center">${esc(ex.name)}</h1>
+    <p class="display" style="font-size:32px">${esc(t.q)}</p>
+    <button class="primary" id="toggle-yes">Yes ✓</button>
+    <button id="toggle-skip">Skip</button>`;
+  document.getElementById("toggle-yes").onclick = () => finishExercise({ [t.kind]: true });
+  document.getElementById("toggle-skip").onclick = () => finishExercise({ [t.kind]: false });
+}
+
+function finishExercise(flags) {
+  const { day, base, ex, isSub, goal, weight } = currentContext();
+  const date = todayStr();
+  if (flags.balance !== undefined) store.state.balanceConfirmed[base.id] = !!flags.balance;
+  if (flags.rpe !== undefined) store.state.rpeFlags[`${date}:${base.id}`] = !!flags.rpe;
+  if (flags.noRotation !== undefined) store.state.noRotationFlags[`${date}:${base.id}`] = !!flags.noRotation;
+  if (flags.balance === undefined && store.state.balanceConfirmed[base.id]) flags.balance = true;
+
+  const prior = countPriorCompleted(store.state.history, base.id);
+  const result = applyProgression({
+    ex, goal, weight, sets: session.currentSets, flags, priorCompleted: prior,
+  });
+  store.setGoal(day.id, base.id, result.goal, isSub);
+  if (result.weight !== weight) store.setWeight(day.id, base.id, result.weight, isSub);
+  if (ex.progression.type === "load-first" && result.weight !== weight)
+    delete store.state.balanceConfirmed[base.id];
+  store.save();
+
+  session.entries[base.id] = {
+    exerciseId: base.id, name: ex.name, sets: [...session.currentSets],
+    unit: ex.unit, weight, substituted: isSub, skipped: false, note: result.note,
+  };
+  session.advances.push(`${ex.name}: ${result.note}`);
+  advanceExercise();
+}
+
+function skipExercise() {
+  const { day, base, ex, isSub, weight } = currentContext();
+  store.state.skips.push({ date: todayStr(), exerciseId: base.id });
+  store.save();
+  session.entries[base.id] = {
+    exerciseId: base.id, name: ex.name, sets: [...session.currentSets],
+    unit: ex.unit, weight, substituted: isSub, skipped: true, note: "skipped",
+  };
+  advanceExercise();
+}
+
+function advanceExercise() {
+  const day = dayById(session.day);
+  session.exerciseIdx += 1;
+  session.setIdx = 0; session.side = null; session.currentSets = [];
+  session.restEndTs = null;
+  if (session.exerciseIdx >= day.exercises.length) {
+    session.phase = "finisher"; persistSession(); return renderFinisher();
+  }
+  session.phase = "exercise"; persistSession(); renderExercise();
+}
+
+function renderFinisher() {
+  const day = dayById(session.day);
+  session.phase = "finisher"; persistSession();
+  app.innerHTML = `
+    <h1>Finisher (optional)</h1>
+    <div class="card"><h2>${esc(day.finisher.name)}</h2>
+    <p>${day.finisher.durationMin[0]}–${day.finisher.durationMin[1]} min</p>
+    <p class="cue">${esc(day.finisher.cue)}</p></div>
+    <button class="primary" id="fin-done">Done ✓</button>
+    <button id="fin-skip">Skip finisher</button>`;
+  document.getElementById("fin-done").onclick = () => completeSession(false);
+  document.getElementById("fin-skip").onclick = () => completeSession(false);
+}
+
+function recordHistory() {
+  const entries = Object.values(session.entries).map((e) => ({
+    exerciseId: e.exerciseId, sets: e.sets, unit: e.unit,
+    weight: e.weight, substituted: e.substituted, skipped: e.skipped,
+  }));
+  store.state.history.push({ date: todayStr(), day: session.day, entries });
+}
+
+function completeSession(partial) {
+  const summary = {
+    day: session.day, entries: Object.values(session.entries),
+    advances: session.advances, partial,
+  };
+  recordHistory();
+  if (partial) {
+    store.state.partials.push({
+      date: todayStr(), day: session.day,
+      completedExerciseIds: summary.entries.filter((e) => !e.skipped).map((e) => e.exerciseId),
+    });
+  }
+  store.save();
+  clearSession();
+  renderDone(summary);
+}
+
+function endEarly() { completeSession(true); }
+
+function renderDone(summary) {
+  stopRest();
+  app.innerHTML = `
+    <img class="hero" src="assets/michi-done.webp" alt="Michi celebrating">
+    <div class="display">workout done, good job ${esc(person.displayName)} 🦋</div>
+    ${summary.partial ? `<p class="center muted">Partial session logged — still counts.</p>` : ""}
+    <div class="card"><h2>Summary</h2>
+      ${summary.entries.map((e) => `<p>${e.skipped ? "⏭" : "✓"} ${esc(e.name)}${e.substituted ? " (sub)" : ""}${e.skipped ? " — skipped" : ` — ${e.sets.join(", ")}${e.unit === "seconds" ? "s" : ""}`}</p>`).join("") || "<p>No exercises logged.</p>"}
+      ${summary.advances.map((a) => `<p class="goal">${esc(a)}</p>`).join("")}
+    </div>
+    <button class="primary" id="back-routine">Back to routine</button>`;
+  document.getElementById("back-routine").onclick = renderRoutine;
+}
+
+function renderSetup() {
+  stopRest();
+  app.innerHTML = `
+    <h1>Setup &amp; backup</h1>
+    <div class="card">
+      <p class="goal">Install Michi Gym BEFORE your first workout — Safari and the home-screen app keep separate data on iPhone.</p>
+      <ol>
+        <li>Open rafi-chow.github.io/michi-gym in Safari.</li>
+        <li>Tap ⋯ then Share (older iOS: tap the Share icon in the toolbar).</li>
+        <li>Scroll down and tap Add to Home Screen. Don't see it? Scroll to Edit Actions and add it.</li>
+        <li>Keep Open as Web App on if shown, name it Michi Gym, tap Add.</li>
+        <li>Open Michi Gym from your home screen from now on.</li>
+      </ol>
+      <p class="muted">Your progress lives on this phone only. Export a backup below; import moves data between Safari and the home-screen app.</p>
+    </div>
+    <h2>Backup</h2>
+    <textarea id="backup-text" aria-label="Backup JSON" placeholder="Exported backup appears here; paste one here to import"></textarea>
+    <div class="row">
+      <button id="export-btn">Export</button>
+      <button id="import-btn">Import</button>
+    </div>
+    <p class="muted" id="backup-msg"></p>
+    <button class="quiet" id="back">Back</button>`;
+  const text = document.getElementById("backup-text");
+  const msg = document.getElementById("backup-msg");
+  document.getElementById("export-btn").onclick = () => {
+    text.value = exportState(store.state);
+    msg.textContent = "Backup ready — copy it somewhere safe.";
+  };
+  document.getElementById("import-btn").onclick = () => {
+    try {
+      store.replace(importState(text.value));
+      session = store.state.inProgress;
+      msg.textContent = "Import complete ✓";
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  };
+  document.getElementById("back").onclick = renderWelcome;
+}
+
+async function boot() {
+  const res = await fetch("routine-kriti.json");
+  routine = await res.json();
+  person = routine.people.find((p) => p.days.length) || routine.people[0];
+  if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  window.__michi = { store, get session() { return session; }, routine };
+  renderWelcome();
+}
+boot();
