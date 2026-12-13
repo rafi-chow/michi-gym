@@ -47,6 +47,12 @@ const howToUrl = (ex) =>
 
 const store = createStore(localStorage);
 const app = document.getElementById("app");
+// iPhone long-press guards: no image callout/selection/drag anywhere in app
+app.addEventListener("contextmenu", (e) => e.preventDefault());
+app.addEventListener("selectstart", (e) => {
+  if (!e.target.closest("input, textarea")) e.preventDefault();
+});
+app.addEventListener("dragstart", (e) => e.preventDefault());
 let routine = null;
 let person = null;
 let session = store.state.inProgress; // resumed session or null
@@ -131,8 +137,8 @@ function renderWelcome() {
   app.innerHTML = `
     <div class="display">hello ${esc(person.displayName)} 🦋</div>
     <div class="press-anim" data-testid="barbell-animation" role="img" aria-label="Michi pumping a barbell overhead">
-      <img class="frame-down" src="assets/michi-press-down.webp" alt="">
-      <img class="frame-up" src="assets/michi-press-up.webp" alt="">
+      <img draggable="false" class="frame-down" src="assets/michi-press-down.webp" alt="">
+      <img draggable="false" class="frame-up" src="assets/michi-press-up.webp" alt="">
     </div>
     ${t ? "" : `<p class="center muted">Rest day</p>`}
     ${inProg ? `<button class="primary" id="continue">Continue</button>` : ""}
@@ -163,12 +169,17 @@ function resumeSession() {
 function renderRoutine() {
   stopRest();
   const today = todayDay();
-  app.innerHTML = person.days.map((d) => `
+  app.innerHTML = `<div class="routine-screen">` + person.days.map((d) => `
     <section class="card day-card ${today && d.id === today.id ? "today" : ""}" data-day="${d.id}">
-      <h2>${esc(d.name)}${today && d.id === today.id ? '<span class="chip">Today</span>' : ""}</h2>
-      <ul>${d.exercises.map((e) => `<li>${esc(e.name)} — ${e.sets} × ${e.repRange[0]}–${e.repRange[1]}${e.unit === "seconds" ? "s" : ""}</li>`).join("")}</ul>
+      <details class="day-details">
+        <summary class="day-summary">
+          <span class="day-title">${esc(d.name)}${today && d.id === today.id ? '<span class="chip">Today</span>' : ""}</span>
+          <span class="day-count">${d.exercises.length} exercises</span>
+        </summary>
+        <ul class="day-list">${d.exercises.map((e) => `<li><span>${esc(e.name)}</span><span class="day-sets">${e.sets} × ${e.repRange[0]}–${e.repRange[1]}${e.unit === "seconds" ? "s" : ""}</span></li>`).join("")}</ul>
+      </details>
       <button class="primary start-day" data-day="${d.id}">Start</button>
-    </section>`).join("") + `<button class="quiet" id="back">Back</button>`;
+    </section>`).join("") + `<button class="quiet" id="back">Back</button></div>`;
   app.querySelectorAll(".start-day").forEach((b) => {
     b.onclick = () => { newSession(b.dataset.day); renderExercise(); };
   });
@@ -199,7 +210,7 @@ function renderExercise() {
     ${burstHtml()}
     <div class="ex-screen">
     <div class="progress"><div style="width:100%;transform:scaleX(${session.exerciseIdx / day.exercises.length})"></div></div>
-    <img class="machine" src="${esc(ex.image)}" alt="${esc(ex.name)}">
+    <img draggable="false" class="machine" src="${esc(ex.image)}" alt="${esc(ex.name)}">
     <h1 class="ex-name">${esc(ex.name)}</h1>
     <div class="goal-line">
       <span class="goal">${goalText(ex, goal)} ·</span>
@@ -349,12 +360,14 @@ function renderRest() {
       <div class="ring-inner"><div class="timer-num" id="timer">--</div></div>
     </div>
     <div class="butterfly-anim" data-testid="butterfly-animation">
-      <img src="assets/michi-rest-butterfly.webp" alt="Michi resting with butterflies">
+      <img draggable="false" src="assets/michi-rest-butterfly.webp" alt="Michi resting with butterflies">
       <span class="butterfly b1"></span><span class="butterfly b2"></span><span class="butterfly b3"></span><span class="butterfly b4"></span><span class="butterfly b5"></span>
     </div>
     <p class="center goal">${esc(nextLabel)}</p>
-    <div class="longpress"><div id="lp-bar"></div></div>
-    <p class="center muted">Hold 3s to exit</p>`;
+    <button type="button" id="hold-exit" class="hold-exit" aria-label="Hold 3 seconds to exit rest">
+      <span class="hold-label">Hold 3s to exit</span>
+      <span class="longpress" aria-hidden="true"><span id="lp-bar"></span></span>
+    </button>`;
   if (navigator.wakeLock) navigator.wakeLock.request("screen").then((l) => { wakeLock = l; }).catch(() => {});
 
   const tickRest = () => {
@@ -372,20 +385,52 @@ function renderRest() {
   stopRestIntervalOnly();
   restTimer = setInterval(tickRest, 250);
 
-  // long-press 3s emergency exit (logged); no skip control in DOM
-  let lpStart = null, lpRaf = null;
+  // Hold-to-exit: dedicated button only (never whole-screen, so a hold
+  // cannot fire through other screens), full continuous 3s, iPhone-safe:
+  // no selection/callout/drag, pointer capture, multi-touch ignored.
+  const holdBtn = document.getElementById("hold-exit");
   const bar = document.getElementById("lp-bar");
+  let lpStart = null, lpRaf = null, lpPointerId = null;
+  const lpCancel = () => {
+    lpStart = null; lpPointerId = null;
+    if (lpRaf) cancelAnimationFrame(lpRaf);
+    lpRaf = null; bar.style.width = "0";
+    holdBtn.classList.remove("holding");
+  };
   const lpTick = () => {
     if (!lpStart) return;
     const frac = (Date.now() - lpStart) / 3000;
     bar.style.width = `${Math.min(100, frac * 100)}%`;
-    if (frac >= 1) { lpStart = null; finishRest(true); return; }
+    if (frac >= 1) { lpCancel(); finishRest(true); return; }
     lpRaf = requestAnimationFrame(lpTick);
   };
-  app.onpointerdown = () => { lpStart = Date.now(); lpTick(); };
-  app.onpointerup = app.onpointercancel = app.onpointerleave = () => {
-    lpStart = null; if (lpRaf) cancelAnimationFrame(lpRaf); bar.style.width = "0";
+  holdBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (lpPointerId !== null) return; // ignore second finger
+    lpPointerId = e.pointerId;
+    try { holdBtn.setPointerCapture(e.pointerId); } catch {}
+    lpStart = Date.now();
+    holdBtn.classList.add("holding");
+    lpTick();
+  });
+  const lpEnd = (e) => {
+    if (e.pointerId !== lpPointerId) return;
+    e.preventDefault();
+    lpCancel();
   };
+  holdBtn.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== lpPointerId) return;
+    const r = holdBtn.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) lpCancel();
+  });
+  holdBtn.addEventListener("pointerup", lpEnd);
+  holdBtn.addEventListener("pointercancel", lpEnd);
+  holdBtn.addEventListener("pointerleave", lpEnd);
+  holdBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+  holdBtn.addEventListener("selectstart", (e) => e.preventDefault());
+  holdBtn.addEventListener("dragstart", (e) => e.preventDefault());
+  // a plain tap/click must never exit
+  holdBtn.addEventListener("click", (e) => e.preventDefault());
 }
 function stopRestIntervalOnly() { if (restTimer) { clearInterval(restTimer); restTimer = null; } }
 
@@ -515,7 +560,7 @@ function renderDone(summary) {
   stopRest();
   celebrateNext = true;
   app.innerHTML = `
-    <img class="hero" src="assets/michi-done.webp" alt="Michi celebrating">
+    <img draggable="false" class="hero" src="assets/michi-done.webp" alt="Michi celebrating">
     <div class="display">workout done, good job ${esc(person.displayName)} 🦋</div>
     ${burstHtml(false)}
     ${summary.partial ? `<p class="center muted">Partial — logged</p>` : ""}

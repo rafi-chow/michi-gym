@@ -1,4 +1,4 @@
-const CACHE = "michi-gym-v3";
+const CACHE = "michi-gym-v4";
 const ASSETS = [
   ".", "index.html", "app.js", "logic.js", "styles.css",
   "routine-kriti.json", "manifest.webmanifest",
