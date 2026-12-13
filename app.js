@@ -1,6 +1,6 @@
 import {
   createStore, applyProgression, countPriorCompleted, keyFor,
-  exportState, importState, restRemainingSec,
+  exportState, importState, restRemainingSec, STORAGE_KEY,
 } from "./logic.js";
 
 const HOWTO = {
@@ -552,6 +552,8 @@ function renderSetup() {
       <button id="import-btn">Import</button>
     </div>
     <p class="muted" id="backup-msg"></p>
+    <button id="update-app">Update app</button>
+    <button class="quiet" id="reset-progress">Reset progress</button>
     <button class="quiet" id="back">Back</button>`;
   const text = document.getElementById("backup-text");
   const msg = document.getElementById("backup-msg");
@@ -567,6 +569,22 @@ function renderSetup() {
     } catch (err) {
       msg.textContent = err.message;
     }
+  };
+  document.getElementById("update-app").onclick = async () => {
+    // Force fresh version: drop caches + service workers, keep localStorage progress.
+    try {
+      if ("caches" in window)
+        await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+      if ("serviceWorker" in navigator)
+        await Promise.all((await navigator.serviceWorker.getRegistrations())
+          .map((r) => r.unregister()));
+    } catch { /* reload anyway */ }
+    location.reload();
+  };
+  document.getElementById("reset-progress").onclick = () => {
+    if (!confirm("Reset all progress?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
   };
   document.getElementById("back").onclick = renderWelcome;
 }
