@@ -1,7 +1,7 @@
 import {
   createStore, applyProgression, countPriorCompleted, keyFor,
   exportState, importState, restRemainingSec, STORAGE_KEY,
-  repFloorAction, repFloorBreach,
+  repFloorAction, repFloorBreach, repCap, lastSetsFor,
 } from "./logic.js";
 
 const HOWTO = {
@@ -55,6 +55,48 @@ app.addEventListener("selectstart", (e) => {
   if (!e.target.closest("input, textarea")) e.preventDefault();
 });
 app.addEventListener("dragstart", (e) => e.preventDefault());
+// ---- sound effects (synthesized WebAudio, gesture-unlocked) ----
+let audioCtx = null;
+function ensureAudio() {
+  if (!store.state.soundOn) return null;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch { return null; }
+}
+function tone(freq, durMs, delayMs = 0, gainVal = 0.08) {
+  const ctx = audioCtx; // never create outside a gesture
+  if (!ctx || !store.state.soundOn) return;
+  try {
+    const t0 = ctx.currentTime + delayMs / 1000;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gainVal, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + durMs / 1000);
+    o.connect(g).connect(ctx.destination);
+    o.start(t0); o.stop(t0 + durMs / 1000 + 0.02);
+  } catch { /* silent */ }
+}
+function playSound(kind) {
+  if (!store.state.soundOn || !audioCtx) return;
+  if (kind === "tap") tone(800, 30, 0, 0.04);
+  else if (kind === "done") { tone(660, 120); tone(880, 160, 90); }
+  else if (kind === "rest") { tone(523, 140); tone(659, 140, 120); tone(784, 220, 240); }
+  else if (kind === "celebrate") [523, 659, 784, 1047].forEach((f, i) => tone(f, 180, i * 110, 0.09));
+  else if (kind === "popup") tone(330, 220, 0, 0.06);
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest?.("button, a.btn, summary");
+  if (!btn || btn.disabled) return;
+  ensureAudio();
+  playSound(btn.id === "done-set" ? "done" : "tap");
+}, true);
+
 let routine = null;
 let person = null;
 let session = store.state.inProgress; // resumed session or null
@@ -136,8 +178,8 @@ function effective(day, base) {
 
 function goalText(ex, goal) {
   const [low, high] = ex.repRange;
-  if (ex.unit === "seconds") return `${ex.sets} × ${low}–${high}s, min ${low}s`;
-  return `${ex.sets} × ${low}–${high}${ex.perSide ? " / side" : ""}, min ${low}`;
+  if (ex.unit === "seconds") return `${ex.sets} × ${low}–${high}s`;
+  return `${ex.sets} × ${low}–${high}${ex.perSide ? " / side" : ""}`;
 }
 function weightText(ex, weight) {
   if (ex.load.kind === "bodyweight" && !(weight > 0)) return "bodyweight";
@@ -156,7 +198,7 @@ function weightSuffix(ex, weight) {
 
 // ---------- screens ----------
 function renderWelcome() {
-  stopRest();
+  stopRest(); stopOnboarding();
   const t = todayDay();
   const inProg = session && dayById(session.day);
   app.innerHTML = `
@@ -227,7 +269,17 @@ function renderExercise() {
   session.phase = "exercise";
   if (ex.perSide && !session.side) session.side = "left";
   persistSession();
-  const target = ex.unit === "seconds" ? goal.goalSeconds : goal.goalReps;
+  const cap = repCap(ex, goal);
+  const target = Math.min(cap, Math.max(0,
+    ex.unit === "seconds" ? goal.goalSeconds : goal.goalReps));
+  const last = lastSetsFor(store.state.history,
+    { dayId: day.id, exerciseId: base.id, substituted: isSub, unit: ex.unit });
+  const lastText = !last ? "" : ex.unit === "seconds"
+    ? `Last: ${last.sets.map((v) => `${v}s`).join(", ")}`
+    : ex.perSide
+      ? `Last: ${last.sets.reduce((acc, v, i) =>
+          i % 2 === 0 ? [...acc, `${v}`] : [...acc.slice(0, -1), `${acc[acc.length - 1]}/${v}`], []).join(", ")}`
+      : `Last: ${last.sets.join(", ")}`;
   const setsDone = session.currentSets.length;
   const totalUnits = ex.sets * (ex.perSide ? 2 : 1);
   const step = ex.weightStep || 2.5;
@@ -247,6 +299,7 @@ function renderExercise() {
       </span>` : ""}
       <span class="goal-suffix">${esc(weightSuffix(ex, weight))}${ex.perSide ? ` · <span id="side-label">${session.side === "left" ? "Left" : "Right"}</span>` : ""}</span>
     </div>
+    ${lastText ? `<p class="last-line">${esc(lastText)}</p>` : ""}
     <div class="set-rows" id="set-rows">${Array.from({ length: totalUnits }, (_, i) => {
       const label = ex.perSide ? `${Math.floor(i / 2) + 1}${i % 2 === 0 ? "L" : "R"}` : `${i + 1}`;
       const done = i < setsDone, current = i === setsDone;
@@ -257,6 +310,7 @@ function renderExercise() {
       <div class="value" id="r-value">${target}</div>
       <button id="r-plus" aria-label="Increase reps">+</button>
     </div>
+    <p class="cap-hint" id="cap-hint" ${target >= cap ? "" : "hidden"}>top!</p>
     <button class="primary" id="done-set">Done set ✓</button>
     <div class="ex-links">
       <a class="howto" id="howto" href="${esc(howToUrl(ex))}" target="_blank" rel="noopener">How to ▶</a>
@@ -281,8 +335,19 @@ function renderExercise() {
   preloadImages([nextEx?.image, "assets/michi-rest-butterfly.webp"]);
   let reps = target;
   const rVal = document.getElementById("r-value");
-  document.getElementById("r-minus").onclick = () => { reps = Math.max(0, reps - 1); rVal.textContent = reps; tick(rVal, -1); };
-  document.getElementById("r-plus").onclick = () => { reps += 1; rVal.textContent = reps; tick(rVal, 1); };
+  const rPlus = document.getElementById("r-plus");
+  const capHint = document.getElementById("cap-hint");
+  const syncCap = () => {
+    rPlus.disabled = reps >= cap;
+    if (capHint) capHint.hidden = reps < cap;
+  };
+  syncCap();
+  document.getElementById("r-minus").onclick = () => {
+    reps = Math.max(0, reps - 1); rVal.textContent = reps; tick(rVal, -1); syncCap();
+  };
+  rPlus.onclick = () => {
+    reps = Math.min(cap, reps + 1); rVal.textContent = reps; tick(rVal, 1); syncCap();
+  };
 
   const wInput = document.getElementById("w-input");
   const setW = (v) => {
@@ -348,6 +413,7 @@ function renderRepFloorModal() {
       <button class="primary" id="repfloor-ack">${esc(pending.button)}</button>
     </div>`;
   document.body.appendChild(overlay);
+  playSound("popup");
   // No dismiss path: backdrop tap, Escape, and back/popstate never close it.
   overlay.addEventListener("click", (e) => { if (e.target === overlay) e.preventDefault(); });
   overlay.addEventListener("keydown", (e) => { if (e.key === "Escape") e.preventDefault(); });
@@ -454,6 +520,7 @@ function finishRest(earlyExit) {
     store.save();
   }
   stopRest();
+  if (!earlyExit) playSound("rest");
   if (navigator.vibrate) navigator.vibrate(200);
   document.body.classList.add("flash");
   setTimeout(() => document.body.classList.remove("flash"), 1600);
@@ -701,6 +768,7 @@ function endEarly() { completeSession(true); }
 
 function renderDone(summary) {
   stopRest();
+  playSound("celebrate");
   celebrateNext = true;
   app.innerHTML = `
     <img draggable="false" class="hero" src="assets/michi-done.webp" alt="Michi celebrating">
@@ -740,6 +808,8 @@ function renderSetup() {
       <button id="import-btn">Import</button>
     </div>
     <p class="muted" id="backup-msg"></p>
+    <button id="sound-toggle">Sound: ${store.state.soundOn ? "On 🔊" : "Off 🔇"}</button>
+    <button id="replay-onboarding">How it works ▶</button>
     <button id="update-app">Update app</button>
     <button class="quiet" id="reset-progress">Reset progress</button>
     <button class="quiet" id="back">Back</button>`;
@@ -759,6 +829,12 @@ function renderSetup() {
       msg.textContent = err.message;
     }
   };
+  document.getElementById("sound-toggle").onclick = () => {
+    store.state.soundOn = !store.state.soundOn;
+    store.save();
+    renderSetup();
+  };
+  document.getElementById("replay-onboarding").onclick = () => renderOnboarding("setup");
   document.getElementById("update-app").onclick = async () => {
     // Force fresh version: drop caches + service workers, keep localStorage progress.
     try {
@@ -778,13 +854,146 @@ function renderSetup() {
   document.getElementById("back").onclick = renderWelcome;
 }
 
+
+// ---- onboarding: ~27s animated sequence + Voice B narration ----
+const ONBOARD_BEATS = [
+  { at: 0,    caption: "Start at the low number — say 9 reps", goal: 9, reps: 9, sets: [null, null, null], weight: 40, last: "" },
+  { at: 4.5,  caption: "Do all your sets", goal: 9, reps: 9, sets: [9, 9, 9], weight: 40, last: "" },
+  { at: 8.5,  caption: "Hit it every set? Next time +1", goal: 10, reps: 10, sets: [10, 10, 10], weight: 40, last: "Last: 9, 9, 9" },
+  { at: 13,   caption: "Climb to the top of the range", goal: 11, reps: 11, sets: [11, 11, 11], weight: 40, last: "Last: 10, 10, 10" },
+  { at: 17.5, caption: "Weight goes up, goal resets", goal: 9, reps: 9, sets: [null, null, null], weight: 45, last: "Last: 11, 11, 11" },
+  { at: 22,   caption: "Too heavy? The app tells you and drops the weight", goal: 9, reps: 7, sets: [7, null, null], weight: 40, last: "" },
+];
+const ONBOARD_END = 26.8;
+let onboardTimer = null, onboardAudio = null;
+function stopOnboarding() {
+  if (onboardTimer) { clearInterval(onboardTimer); onboardTimer = null; }
+  if (onboardAudio) { try { onboardAudio.pause(); } catch {} onboardAudio = null; }
+}
+function renderOnboarding(returnTo = "welcome") {
+  stopRest(); stopOnboarding();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let beat = -1, playing = false, startTs = 0, pausedAt = 0;
+  app.innerHTML = `
+    <div class="onboard">
+      <div class="display" style="font-size:30px">how it works 🦋</div>
+      <div class="mock" aria-hidden="true">
+        <p class="mock-goal">3 × <span class="hl" id="ob-low">9</span>–11</p>
+        <p class="mock-last" id="ob-last"></p>
+        <div class="set-rows" id="ob-sets">${[1, 2, 3].map((n) =>
+          `<div class="set-row" id="ob-set-${n}"><span>${n}</span></div>`).join("")}</div>
+        <div class="mock-reps" id="ob-reps">9</div>
+        <p class="mock-weight" id="ob-weight">40 lb</p>
+      </div>
+      <p class="caption" id="ob-caption" aria-live="polite"></p>
+      <div class="dots" id="ob-dots">${ONBOARD_BEATS.map(() => "<span></span>").join("")}</div>
+      <button class="primary" id="ob-play">▶ Play</button>
+      <div class="row">
+        <button id="ob-mute" aria-label="Mute narration">🔊 Voice</button>
+        <button class="quiet" id="ob-skip">Skip</button>
+      </div>
+      <audio id="ob-audio" src="assets/onboarding-narration.mp3" preload="auto"></audio>
+    </div>`;
+  const audio = document.getElementById("ob-audio");
+  onboardAudio = audio;
+  const el = (id) => document.getElementById(id);
+  function showBeat(i) {
+    if (i === beat) return;
+    beat = i;
+    const b = ONBOARD_BEATS[i];
+    el("ob-caption").textContent = b.caption;
+    el("ob-low").textContent = b.goal;
+    el("ob-last").textContent = b.last;
+    const repsEl = el("ob-reps");
+    repsEl.textContent = b.reps;
+    repsEl.classList.remove("pop"); void repsEl.offsetWidth; repsEl.classList.add("pop");
+    const wEl = el("ob-weight");
+    if (wEl.textContent !== `${b.weight} lb`) {
+      wEl.textContent = `${b.weight} lb`;
+      wEl.classList.remove("pop"); void wEl.offsetWidth; wEl.classList.add("pop");
+    }
+    b.sets.forEach((v, j) => {
+      const row = el(`ob-set-${j + 1}`);
+      // stagger set check-offs within the beat
+      setTimeout(() => {
+        if (!document.body.contains(row)) return;
+        row.className = `set-row ${v === null ? "" : "done pop"}`;
+        row.innerHTML = `<span>${v === null ? j + 1 : `✓ ${v}`}</span>`;
+      }, reduced ? 0 : j * 450);
+    });
+    [...el("ob-dots").children].forEach((d, j) => d.classList.toggle("on", j <= i));
+  }
+  function finish() {
+    stopOnboarding();
+    store.state.onboarded = true;
+    store.save();
+    if (returnTo === "setup") renderSetup(); else renderWelcome();
+  }
+  function endCard() {
+    stopOnboarding();
+    el("ob-caption").textContent = "Just follow the numbers. You've got this, Michi 🦋";
+    const play = el("ob-play");
+    play.textContent = "Start ✓";
+    play.onclick = finish;
+    el("ob-skip").textContent = "Done";
+  }
+  function tickOnboard() {
+    const t = Math.max(audio.currentTime || 0, (Date.now() - startTs) / 1000);
+    let i = 0;
+    ONBOARD_BEATS.forEach((b, j) => { if (t >= b.at) i = j; });
+    showBeat(i);
+    if (t >= ONBOARD_END) endCard();
+  }
+  el("ob-play").onclick = () => {
+    if (reduced) { // stepped captions, tap Next
+      const next = Math.min(ONBOARD_BEATS.length - 1, beat + 1);
+      showBeat(next);
+      el("ob-play").textContent = next >= ONBOARD_BEATS.length - 1 ? "Start ✓" : "Next";
+      if (next >= ONBOARD_BEATS.length - 1) el("ob-play").onclick = finish;
+      return;
+    }
+    if (playing) return;
+    playing = true;
+    el("ob-play").textContent = "Playing…";
+    el("ob-play").disabled = true;
+    startTs = Date.now() - pausedAt * 1000;
+    audio.currentTime = pausedAt;
+    audio.play().catch(() => { /* captions carry it muted/blocked */ });
+    showBeat(0);
+    onboardTimer = setInterval(tickOnboard, 200);
+  };
+  el("ob-mute").onclick = () => {
+    audio.muted = !audio.muted;
+    el("ob-mute").textContent = audio.muted ? "🔇 Voice" : "🔊 Voice";
+  };
+  el("ob-skip").onclick = finish;
+  document.addEventListener("visibilitychange", function onVis() {
+    if (!document.body.contains(audio)) {
+      document.removeEventListener("visibilitychange", onVis);
+      return;
+    }
+    if (document.hidden && playing) {
+      pausedAt = (!audio.paused && audio.currentTime > 0)
+        ? audio.currentTime : (Date.now() - startTs) / 1000;
+      try { audio.pause(); } catch {}
+      if (onboardTimer) { clearInterval(onboardTimer); onboardTimer = null; }
+      playing = false;
+      const play = el("ob-play");
+      if (play) { play.disabled = false; play.textContent = "▶ Play"; }
+    }
+  });
+  showBeat(0);
+  if (reduced) el("ob-play").textContent = "Next";
+}
+
 async function boot() {
   const res = await fetch("routine-kriti.json");
   routine = await res.json();
   person = routine.people.find((p) => p.days.length) || routine.people[0];
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  window.__michi = { store, get session() { return session; }, routine };
+  window.__michi = { store, get session() { return session; }, routine,
+    get audioCreated() { return !!audioCtx; } };
   new MutationObserver(() => {
     // Restart screen-in in a separate task: the old remove/offsetWidth/add
     // forced a synchronous layout inside the click task (>50ms long tasks
@@ -795,7 +1004,8 @@ async function boot() {
     ch.port1.onmessage = () => app.classList.add("screen-in");
     ch.port2.postMessage(null);
   }).observe(app, { childList: true });
-  renderWelcome();
+  if (!store.state.onboarded) renderOnboarding("welcome");
+  else renderWelcome();
   if (store.state.pendingRepFloor) renderRepFloorModal();
   preloadImages(["assets/michi-rest-butterfly.webp", "assets/michi-done.webp"]);
 }

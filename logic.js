@@ -17,6 +17,8 @@ export function defaultState() {
     noRotationFlags: {},
     migrations: {},
     pendingRepFloor: null,
+    soundOn: true,
+    onboarded: false,
   };
 }
 
@@ -51,6 +53,27 @@ export function isCapable(sets, goal, unit) {
   if (!sets.length) return false;
   const target = unit === "seconds" ? goal.goalSeconds : goal.goalReps;
   return sets.every((v) => v >= target);
+}
+
+export function repCap(ex, goal) {
+  const high = ex.repRange[1];
+  if (ex.unit === "seconds") return Math.max(high, goal?.goalSeconds ?? high);
+  return Math.max(high, goal?.goalReps ?? high);
+}
+
+export function lastSetsFor(history, { dayId, exerciseId, substituted, unit } = {}) {
+  for (let i = (history?.length ?? 0) - 1; i >= 0; i--) {
+    const s = history[i];
+    if (!s || s.day !== dayId) continue;
+    const e = (s.entries || []).find((x) =>
+      x && x.exerciseId === exerciseId &&
+      !!x.substituted === !!substituted &&
+      !x.skipped &&
+      Array.isArray(x.sets) && x.sets.length > 0 &&
+      (unit === undefined || x.unit === unit));
+    if (e) return { date: s.date, sets: [...e.sets], unit: e.unit, weight: e.weight };
+  }
+  return null;
 }
 
 const normalizeGoal = (ex, goal) => ({ ...initGoal(ex), ...goal });
@@ -378,6 +401,10 @@ export function validateState(obj) {
   }
   if (obj.inProgress !== undefined && obj.inProgress !== null && typeof obj.inProgress !== "object")
     throw new Error("Import failed: inProgress must be an object or null");
+  for (const k of ["soundOn", "onboarded"]) {
+    if (obj[k] !== undefined && typeof obj[k] !== "boolean")
+      throw new Error(`Import failed: ${k} must be a boolean`);
+  }
   if (obj.pendingRepFloor !== undefined && obj.pendingRepFloor !== null && typeof obj.pendingRepFloor !== "object")
     throw new Error("Import failed: pendingRepFloor must be an object or null");
   return { ...base, ...structuredClone(obj), version: 1 };
