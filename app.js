@@ -1,7 +1,7 @@
 import {
   createStore, applyProgression, countPriorCompleted, keyFor,
   exportState, importState, restRemainingSec, STORAGE_KEY,
-  repFloorAction, repFloorBreach, repCap, lastSetsFor,
+  repFloorAction, repFloorBreach, repCap, repFloorValue, lastSetsFor,
 } from "./logic.js";
 
 const HOWTO = {
@@ -270,7 +270,8 @@ function renderExercise() {
   if (ex.perSide && !session.side) session.side = "left";
   persistSession();
   const cap = repCap(ex, goal);
-  const target = Math.min(cap, Math.max(0,
+  const floor = repFloorValue(ex, goal);
+  const target = Math.min(cap, Math.max(floor,
     ex.unit === "seconds" ? goal.goalSeconds : goal.goalReps));
   const last = lastSetsFor(store.state.history,
     { dayId: day.id, exerciseId: base.id, substituted: isSub, unit: ex.unit });
@@ -336,14 +337,16 @@ function renderExercise() {
   let reps = target;
   const rVal = document.getElementById("r-value");
   const rPlus = document.getElementById("r-plus");
+  const rMinus = document.getElementById("r-minus");
   const capHint = document.getElementById("cap-hint");
   const syncCap = () => {
     rPlus.disabled = reps >= cap;
+    rMinus.disabled = reps <= floor;
     if (capHint) capHint.hidden = reps < cap;
   };
   syncCap();
-  document.getElementById("r-minus").onclick = () => {
-    reps = Math.max(0, reps - 1); rVal.textContent = reps; tick(rVal, -1); syncCap();
+  rMinus.onclick = () => {
+    reps = Math.max(floor, reps - 1); rVal.textContent = reps; tick(rVal, -1); syncCap();
   };
   rPlus.onclick = () => {
     reps = Math.min(cap, reps + 1); rVal.textContent = reps; tick(rVal, 1); syncCap();
@@ -476,7 +479,7 @@ function completeSet(reps) {
   const firstUnits = ex.perSide ? 2 : 1;
   const firedKey = `${day.id}:${base.id}:${isSub ? "sub" : "main"}`;
   if (session.currentSets.length === firstUnits &&
-      repFloorBreach({ ex, sets: session.currentSets }).first &&
+      repFloorBreach({ ex, sets: session.currentSets, goal }).first &&
       !session.repFloorFired?.[firedKey]) {
     session.repFloorFired = { ...(session.repFloorFired || {}), [firedKey]: true };
     const a = repFloorAction({ ex, goal, weight });

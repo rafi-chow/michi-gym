@@ -61,6 +61,15 @@ export function repCap(ex, goal) {
   return Math.max(high, goal?.goalReps ?? high);
 }
 
+// Stepper floor: range bottom (per-side and seconds alike; tempo-terminal
+// goals rise above the range, floor stays at the bottom). A legacy goal
+// below the bottom keeps its own value as floor so it stays loggable.
+export function repFloorValue(ex, goal) {
+  const low = ex.repRange[0];
+  const target = ex.unit === "seconds" ? goal?.goalSeconds : goal?.goalReps;
+  return Math.min(low, target ?? low);
+}
+
 export function lastSetsFor(history, { dayId, exerciseId, substituted, unit } = {}) {
   for (let i = (history?.length ?? 0) - 1; i >= 0; i--) {
     const s = history[i];
@@ -133,13 +142,22 @@ export function repFloorAction({ ex, goal, weight }) {
 }
 
 // First-set breach (perSide: either side of set 1) vs later-set breach.
-export function repFloorBreach({ ex, sets }) {
+// Reconciliation with the stepper floor: the UI cannot log below the range
+// bottom, so the popup fires when a set is logged below the CURRENT GOAL
+// while goal > bottom (e.g. goal 11, logged floor 10 = too heavy, weight
+// drops). At goal == bottom, logging the floor is capable and no popup
+// fires; a too-heavy load surfaces next session, when goal has risen +1
+// and logging the floor again breaches. Below-bottom values (legacy /
+// imported sets) still breach, threshold never below the bottom.
+export function repFloorBreach({ ex, sets, goal }) {
   const [low] = ex.repRange;
+  const target = ex.unit === "seconds" ? goal?.goalSeconds : goal?.goalReps;
+  const minimum = Math.max(low, target ?? low);
   const firstUnits = ex.perSide ? 2 : 1;
   return {
-    first: sets.slice(0, firstUnits).some((v) => v < low),
-    later: sets.slice(firstUnits).some((v) => v < low),
-    minimum: low,
+    first: sets.slice(0, firstUnits).some((v) => v < minimum),
+    later: sets.slice(firstUnits).some((v) => v < minimum),
+    minimum,
   };
 }
 
@@ -165,24 +183,24 @@ export function applyProgression({ ex, goal, weight, sets, flags = {}, priorComp
     ({ goal: g, weight: w, capable: cap, note, repFloor });
 
   // ---- rep-floor (D5) ----
-  const breach = repFloorBreach({ ex, sets });
+  const breach = repFloorBreach({ ex, sets, goal: g });
   const grace = g.graceNext;
   g.graceNext = false; // grace session consumed either way
   if (breach.first && !repFloorAlreadyFired) {
     const a = repFloorAction({ ex, goal: g, weight: w });
     Object.assign(g, a.goal); w = a.weight;
-    return ret(`below minimum ${low} — weight down to ${w}, goal back to ${low}`,
-      { trigger: "first-set", newWeight: w, variation: a.variation, minimum: low }, false);
+    return ret(`below minimum ${breach.minimum} — weight down to ${w}, goal back to ${low}`,
+      { trigger: "first-set", newWeight: w, variation: a.variation, minimum: breach.minimum }, false);
   }
   if (breach.later && !grace) {
     g.strikes += 1;
     if (g.strikes >= 2) {
       const a = repFloorAction({ ex, goal: g, weight: w });
       Object.assign(g, a.goal); w = a.weight;
-      return ret(`below minimum ${low} twice — weight down to ${w}, goal back to ${low}`,
-        { trigger: "strikes", newWeight: w, variation: a.variation, minimum: low }, false);
+      return ret(`below minimum ${breach.minimum} twice — weight down to ${w}, goal back to ${low}`,
+        { trigger: "strikes", newWeight: w, variation: a.variation, minimum: breach.minimum }, false);
     }
-    return ret(`below minimum ${low} — strike 1, same goal next time`, null, false);
+    return ret(`below minimum ${breach.minimum} — strike 1, same goal next time`, null, false);
   }
   if (!breach.first && !breach.later) g.strikes = 0;
   if (!capable) return ret("not capable yet — same goal next time");
