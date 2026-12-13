@@ -52,6 +52,7 @@ let person = null;
 let session = store.state.inProgress; // resumed session or null
 let restTimer = null;
 let wakeLock = null;
+let celebrateNext = false;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -74,10 +75,24 @@ function newSession(dayId) {
   store.state.substitutions = {};
   session = {
     day: dayId, exerciseIdx: 0, setIdx: 0, side: null, restEndTs: null,
-    phase: "warmup", entries: {}, currentSets: [], advances: [],
-    warmupChecked: [], partial: false, startedDate: todayStr(),
+    phase: "exercise", entries: {}, currentSets: [], advances: [],
+    partial: false, startedDate: todayStr(),
   };
   persistSession();
+}
+function burstHtml(chip = true) {
+  if (!celebrateNext) return "";
+  celebrateNext = false;
+  const flies = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2, d = 40 + (i % 4) * 27;
+    return `<span class="burst-fly" style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d - 40)}px;--rot:${(i % 2 ? 1 : -1) * 40}deg;animation-delay:${i * 30}ms"></span>`;
+  }).join("");
+  return `<div class="burst" aria-hidden="true">${flies}</div>${chip ? '<span class="capable-chip">capable ✓</span>' : ""}`;
+}
+function tick(el, dir) {
+  if (!el) return;
+  el.classList.remove("tick-up", "tick-down"); void el.offsetWidth;
+  el.classList.add(dir >= 0 ? "tick-up" : "tick-down");
 }
 
 // Effective exercise (substitution applied). Returns {ex, isSub, base}
@@ -101,6 +116,13 @@ function weightText(ex, weight) {
   return `${weight}${suffix}`;
 }
 
+function weightSuffix(ex, weight) {
+  if (ex.load.kind === "bodyweight" && !(weight > 0) && !ex.weightStep) return "bodyweight";
+  if (ex.load.kind === "per-hand" || (ex.progression.type === "load-first" && weight > 0)) return "lb / hand";
+  if (ex.load.kind === "smith-plates") return "lb plates";
+  return "lb";
+}
+
 // ---------- screens ----------
 function renderWelcome() {
   stopRest();
@@ -109,26 +131,29 @@ function renderWelcome() {
   app.innerHTML = `
     <div class="display">hello ${esc(person.displayName)} 🦋</div>
     <div class="press-anim" data-testid="barbell-animation" role="img" aria-label="Michi pumping a barbell overhead">
-      <img src="assets/michi-press-bottom.webp" alt="">
-      <img src="assets/michi-press-mid.webp" alt="">
-      <img src="assets/michi-press-top.webp" alt="">
+      <img class="frame-down" src="assets/michi-press-down.webp" alt="">
+      <img class="frame-up" src="assets/michi-press-up.webp" alt="">
     </div>
-    ${t ? `<p class="center goal">Today: ${esc(t.name)} — ${esc(t.title)}</p>` : `<p class="center muted">Rest day — pick any workout below</p>`}
-    ${inProg ? `<button class="primary" id="continue">Continue workout (${esc(dayById(session.day).name)})</button>` : ""}
+    ${t ? "" : `<p class="center muted">Rest day</p>`}
+    ${inProg ? `<button class="primary" id="continue">Continue</button>` : ""}
     ${t ? `<button class="primary" id="start-today">Start ${esc(t.name)}</button>` : ""}
-    <button id="view-routine">View routine</button>
-    <button id="setup">Setup &amp; backup</button>`;
+    <button id="view-routine">Routine</button>
+    <button id="setup">Setup</button>`;
   document.getElementById("view-routine").onclick = renderRoutine;
   document.getElementById("setup").onclick = renderSetup;
   const st = document.getElementById("start-today");
-  if (st) st.onclick = () => { newSession(t.id); renderWarmup(); };
+  if (st) st.onclick = () => { newSession(t.id); renderExercise(); };
   const c = document.getElementById("continue");
   if (c) c.onclick = resumeSession;
 }
 
 function resumeSession() {
   if (!session) return renderWelcome();
-  if (session.phase === "warmup") return renderWarmup();
+  if (session.phase === "warmup") { // D5 migration: old warm-up sessions start at exercise 1
+    session.phase = "exercise"; session.exerciseIdx = 0; session.setIdx = 0;
+    session.side = null; session.currentSets = []; persistSession();
+    return renderExercise();
+  }
   if (session.phase === "finisher") return renderFinisher();
   if (session.phase === "rest" && session.restEndTs) return renderRest();
   if (session.phase === "toggle") return renderToggle();
@@ -138,45 +163,16 @@ function resumeSession() {
 function renderRoutine() {
   stopRest();
   const today = todayDay();
-  app.innerHTML = `<h1>${esc(person.displayName)}'s week</h1>` + person.days.map((d) => `
+  app.innerHTML = person.days.map((d) => `
     <section class="card day-card ${today && d.id === today.id ? "today" : ""}" data-day="${d.id}">
       <h2>${esc(d.name)}${today && d.id === today.id ? '<span class="chip">Today</span>' : ""}</h2>
-      <p class="muted">${esc(d.title)} · ${d.exercises.length} exercises</p>
-      <ul>${d.exercises.map((e) => `<li>${esc(e.name)} — ${e.sets} × ${e.repRange[0]}–${e.repRange[1]}${e.unit === "seconds" ? "s" : ""}${e.optional ? " (optional)" : ""}</li>`).join("")}</ul>
-      <button class="primary start-day" data-day="${d.id}">Start ${esc(d.name)}</button>
+      <ul>${d.exercises.map((e) => `<li>${esc(e.name)} — ${e.sets} × ${e.repRange[0]}–${e.repRange[1]}${e.unit === "seconds" ? "s" : ""}</li>`).join("")}</ul>
+      <button class="primary start-day" data-day="${d.id}">Start</button>
     </section>`).join("") + `<button class="quiet" id="back">Back</button>`;
   app.querySelectorAll(".start-day").forEach((b) => {
-    b.onclick = () => { newSession(b.dataset.day); renderWarmup(); };
+    b.onclick = () => { newSession(b.dataset.day); renderExercise(); };
   });
   document.getElementById("back").onclick = renderWelcome;
-}
-
-function renderWarmup() {
-  const day = dayById(session.day);
-  session.phase = "warmup"; persistSession();
-  app.innerHTML = `
-    <h1>Warm-up</h1>
-    <p class="muted">${esc(day.name)} · ${day.warmup.durationMin} min</p>
-    <div id="checks">${day.warmup.steps.map((s, i) => `
-      <button class="check-row ${session.warmupChecked.includes(i) ? "checked" : ""}" data-i="${i}">
-        <span class="box">${session.warmupChecked.includes(i) ? "✓" : ""}</span><span>${esc(s)}</span>
-      </button>`).join("")}</div>
-    <p class="muted" id="warm-progress">${session.warmupChecked.length} of ${day.warmup.steps.length}</p>
-    <button class="primary" id="start-ex">Start exercises</button>
-    <button class="quiet" id="end-early">End workout early</button>`;
-  app.querySelectorAll(".check-row").forEach((b) => {
-    b.onclick = () => {
-      const i = Number(b.dataset.i);
-      session.warmupChecked = session.warmupChecked.includes(i)
-        ? session.warmupChecked.filter((x) => x !== i) : [...session.warmupChecked, i];
-      persistSession(); renderWarmup();
-    };
-  });
-  document.getElementById("start-ex").onclick = () => {
-    session.phase = "exercise"; session.exerciseIdx = 0; session.setIdx = 0;
-    session.side = null; session.currentSets = []; persistSession(); renderExercise();
-  };
-  document.getElementById("end-early").onclick = () => endEarly();
 }
 
 function currentContext() {
@@ -198,55 +194,73 @@ function renderExercise() {
   const setsDone = session.currentSets.length;
   const totalUnits = ex.sets * (ex.perSide ? 2 : 1);
   const step = ex.weightStep || 2.5;
+  const showWeight = !!(ex.weightStep || weight);
   app.innerHTML = `
-    <p class="muted">Exercise ${session.exerciseIdx + 1} of ${day.exercises.length} · ${esc(day.name)}</p>
-    <div class="progress"><div style="width:${(session.exerciseIdx / day.exercises.length) * 100}%"></div></div>
+    ${burstHtml()}
+    <div class="ex-screen">
+    <div class="progress"><div style="width:100%;transform:scaleX(${session.exerciseIdx / day.exercises.length})"></div></div>
     <img class="machine" src="${esc(ex.image)}" alt="${esc(ex.name)}">
-    <h1>${esc(ex.name)}${isSub ? ' <span class="chip">sub</span>' : ""}${base.optional ? ' <span class="chip">optional</span>' : ""}</h1>
-    <p class="cue">${esc(ex.cue)}</p>
-    <p class="goal">Goal: ${goalText(ex, goal)} · capable = all sets ≥ ${target}${ex.unit === "seconds" ? "s" : ""}${goal.tempoStep ? ` · tempo step ${goal.tempoStep}` : ""}</p>
-    <p class="muted">${esc(ex.load.label)}</p>
-    <div class="stepper" aria-label="Weight">
-      <button id="w-minus" aria-label="Decrease weight">−</button>
-      <input id="w-input" type="number" inputmode="decimal" step="0.5" value="${weight ?? ""}" placeholder="lb" aria-label="Weight in lb">
-      <button id="w-plus" aria-label="Increase weight">+</button>
+    <h1 class="ex-name">${esc(ex.name)}</h1>
+    <div class="goal-line">
+      <span class="goal">${goalText(ex, goal)} ·</span>
+      ${showWeight ? `<span class="weight-inline">
+        <button id="w-minus" class="w-step" aria-label="Decrease weight">−</button>
+        <input id="w-input" type="number" inputmode="decimal" step="0.5" value="${weight ?? ""}" placeholder="lb" aria-label="Weight in lb">
+        <button id="w-plus" class="w-step" aria-label="Increase weight">+</button>
+      </span>` : ""}
+      <span class="goal-suffix">${esc(weightSuffix(ex, weight))}${ex.perSide ? ` · <span id="side-label">${session.side === "left" ? "Left" : "Right"}</span>` : ""}</span>
     </div>
-    <p class="center muted" id="w-text">${esc(weightText(ex, weight))}</p>
-    ${ex.perSide ? `<p class="center goal" id="side-label">${session.side === "left" ? "Left" : "Right"} side · set ${session.setIdx + 1} of ${ex.sets}</p>` : ""}
-    <div id="set-rows">${Array.from({ length: totalUnits }, (_, i) => {
-      const label = ex.perSide ? `Set ${Math.floor(i / 2) + 1} ${i % 2 === 0 ? "L" : "R"}` : `Set ${i + 1}`;
+    <div class="set-rows" id="set-rows">${Array.from({ length: totalUnits }, (_, i) => {
+      const label = ex.perSide ? `${Math.floor(i / 2) + 1}${i % 2 === 0 ? "L" : "R"}` : `${i + 1}`;
       const done = i < setsDone, current = i === setsDone;
-      return `<div class="set-row ${done ? "done" : current ? "current" : ""}"><span>${label}</span>
-        <span>${done ? `✓ ${session.currentSets[i]}${ex.unit === "seconds" ? "s" : ""}` : current ? "now" : ""}</span></div>`;
+      return `<div class="set-row ${done ? "done" : current ? "current" : ""}${done && i === setsDone - 1 ? " pop" : ""}"><span>${done ? `✓ ${session.currentSets[i]}${ex.unit === "seconds" ? "s" : ""}` : label}</span></div>`;
     }).join("")}</div>
-    <div class="stepper" aria-label="Reps">
+    <div class="stepper reps-stepper" aria-label="Reps">
       <button id="r-minus" aria-label="Decrease reps">−</button>
       <div class="value" id="r-value">${target}</div>
       <button id="r-plus" aria-label="Increase reps">+</button>
     </div>
     <button class="primary" id="done-set">Done set ✓</button>
-    <a class="btn howto" id="howto" href="${esc(howToUrl(ex))}" target="_blank" rel="noopener">How to ▶ short video</a>
-    <div class="row">
-      <button id="sub-btn">${isSub ? "Use original" : `Sub: ${esc(base.sub.name)}`}</button>
-      <button id="skip-btn">Skip exercise</button>
+    <div class="ex-links">
+      <a class="howto" id="howto" href="${esc(howToUrl(ex))}" target="_blank" rel="noopener">How to ▶</a>
+      <details id="ex-details">
+        <summary>Form tips &amp; swap</summary>
+        <div class="details-body">
+          ${isSub ? '<span class="chip">sub</span>' : ""}${base.optional ? '<span class="chip">optional</span>' : ""}
+          <p class="cue">${esc(ex.cue)}</p>
+          <p>Capable = every set hits the goal.${goal.tempoStep ? ` Tempo step ${goal.tempoStep}.` : ""}</p>
+          <p class="muted">${esc(ex.load.label)}</p>
+          <button id="sub-btn">${isSub ? "Use original" : `Sub: ${esc(base.sub.name)}`}</button>
+          <div class="row">
+            <button id="skip-btn">Skip</button>
+            <button class="quiet" id="end-early">End early</button>
+          </div>
+        </div>
+      </details>
     </div>
-    <button class="quiet" id="end-early">End workout early</button>`;
+    </div>`;
 
+  const nextEx = day.exercises[session.exerciseIdx + 1];
+  setTimeout(() => { for (const src of [nextEx?.image, "assets/michi-rest-butterfly.webp"])
+    if (src) { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); } }, 0);
   let reps = target;
   const rVal = document.getElementById("r-value");
-  document.getElementById("r-minus").onclick = () => { reps = Math.max(0, reps - 1); rVal.textContent = reps; };
-  document.getElementById("r-plus").onclick = () => { reps += 1; rVal.textContent = reps; };
+  document.getElementById("r-minus").onclick = () => { reps = Math.max(0, reps - 1); rVal.textContent = reps; tick(rVal, -1); };
+  document.getElementById("r-plus").onclick = () => { reps += 1; rVal.textContent = reps; tick(rVal, 1); };
 
   const wInput = document.getElementById("w-input");
   const setW = (v) => {
+    if (!wInput) return;
     const num = v === "" || v === null ? null : Number(v);
     store.setWeight(day.id, base.id, num, isSub);
     wInput.value = num ?? "";
-    document.getElementById("w-text").textContent = weightText(ex, num);
+    tick(wInput, 1);
   };
-  wInput.onchange = () => setW(wInput.value);
-  document.getElementById("w-minus").onclick = () => setW(Math.max(0, (Number(wInput.value) || 0) - step));
-  document.getElementById("w-plus").onclick = () => setW((Number(wInput.value) || 0) + step);
+  if (wInput) {
+    wInput.onchange = () => setW(wInput.value);
+    document.getElementById("w-minus").onclick = () => setW(Math.max(0, (Number(wInput.value) || 0) - step));
+    document.getElementById("w-plus").onclick = () => setW((Number(wInput.value) || 0) + step);
+  }
 
   document.getElementById("done-set").onclick = () => completeSet(reps);
   document.getElementById("skip-btn").onclick = () => skipExercise();
@@ -322,33 +336,41 @@ function renderRest() {
   const total = session.restDuration || ex.restSec;
   const next = session.afterRest || {};
   const nextLabel = ex.perSide
-    ? `Next: set ${(next.setIdx ?? session.setIdx) + 1} ${next.side === "right" ? "right" : "left"} side`
+    ? `Next: set ${(next.setIdx ?? session.setIdx) + 1} · ${next.side === "right" ? "Right" : "Left"}`
     : `Next: set ${(next.setIdx ?? session.setIdx) + 1} of ${ex.sets}`;
   app.innerHTML = `
-    <p class="center muted">Rest — shake it out, ${esc(person.displayName)} 🦋</p>
-    <div class="ring" id="ring"><div class="ring-inner"><div class="timer-num" id="timer">--</div></div></div>
+    <p class="center goal">Rest 🦋</p>
+    <div class="ring" id="ring">
+      <svg width="210" height="210" viewBox="0 0 210 210" aria-hidden="true">
+        <circle cx="105" cy="105" r="96" fill="none" stroke="var(--surface-2)" stroke-width="17"/>
+        <circle id="ring-arc" cx="105" cy="105" r="96" fill="none" stroke="var(--accent-2)" stroke-width="17"
+          stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="0" transform="rotate(-90 105 105)"/>
+      </svg>
+      <div class="ring-inner"><div class="timer-num" id="timer">--</div></div>
+    </div>
     <div class="butterfly-anim" data-testid="butterfly-animation">
       <img src="assets/michi-rest-butterfly.webp" alt="Michi resting with butterflies">
-      <span class="butterfly b1">🦋</span><span class="butterfly b2">🦋</span><span class="butterfly b3">🦋</span>
+      <span class="butterfly b1"></span><span class="butterfly b2"></span><span class="butterfly b3"></span><span class="butterfly b4"></span><span class="butterfly b5"></span>
     </div>
-    <p class="center goal">${esc(nextLabel)} · ${esc(ex.name)}</p>
+    <p class="center goal">${esc(nextLabel)}</p>
     <div class="longpress"><div id="lp-bar"></div></div>
-    <p class="center muted">Emergency exit: press and hold 3 seconds</p>`;
+    <p class="center muted">Hold 3s to exit</p>`;
   if (navigator.wakeLock) navigator.wakeLock.request("screen").then((l) => { wakeLock = l; }).catch(() => {});
 
-  const tick = () => {
+  const tickRest = () => {
     const remain = restRemainingSec(session.restEndTs, Date.now());
     const el = document.getElementById("timer");
     if (!el) return stopRest();
-    el.textContent = remain;
-    const frac = total ? remain / total : 0;
-    document.getElementById("ring").style.background =
-      `conic-gradient(var(--accent-2) ${frac * 360}deg, var(--surface-2) 0deg)`;
+    if (el.textContent !== String(remain)) {
+      el.textContent = remain;
+      const frac = total ? remain / total : 0;
+      document.getElementById("ring-arc").style.strokeDashoffset = String(603 * (1 - frac));
+    }
     if (remain <= 0) finishRest(false);
   };
-  tick();
+  tickRest();
   stopRestIntervalOnly();
-  restTimer = setInterval(tick, 200);
+  restTimer = setInterval(tickRest, 250);
 
   // long-press 3s emergency exit (logged); no skip control in DOM
   let lpStart = null, lpRaf = null;
@@ -378,7 +400,7 @@ document.addEventListener("visibilitychange", () => {
 function toggleNeeded(ex) {
   if (ex.progression.type === "load-first") return { kind: "balance", q: "Balance solid on both legs?" };
   if (ex.progression.type === "rdl-range") return { kind: "rpe", q: "Felt easy? (RPE ≤ 7)" };
-  if (ex.id === "pallof-press") return { kind: "noRotation", q: "No rotation — hips stayed square?" };
+  if (ex.id === "pallof-press") return { kind: "noRotation", q: "Hips stayed square?" };
   return null;
 }
 
@@ -419,6 +441,7 @@ function finishExercise(flags) {
     unit: ex.unit, weight, substituted: isSub, skipped: false, note: result.note,
   };
   session.advances.push(`${ex.name}: ${result.note}`);
+  if (result.capable) celebrateNext = true;
   advanceExercise();
 }
 
@@ -448,12 +471,15 @@ function renderFinisher() {
   const day = dayById(session.day);
   session.phase = "finisher"; persistSession();
   app.innerHTML = `
-    <h1>Finisher (optional)</h1>
+    ${burstHtml()}
+    <h1>Finisher</h1>
     <div class="card"><h2>${esc(day.finisher.name)}</h2>
-    <p>${day.finisher.durationMin[0]}–${day.finisher.durationMin[1]} min</p>
-    <p class="cue">${esc(day.finisher.cue)}</p></div>
+    <p>${day.finisher.durationMin[0]}–${day.finisher.durationMin[1]} min</p></div>
+    <details><summary>Details</summary><div class="details-body">
+      <p class="cue">${esc(day.finisher.cue)}</p>
+    </div></details>
     <button class="primary" id="fin-done">Done ✓</button>
-    <button id="fin-skip">Skip finisher</button>`;
+    <button id="fin-skip">Skip</button>`;
   document.getElementById("fin-done").onclick = () => completeSession(false);
   document.getElementById("fin-skip").onclick = () => completeSession(false);
 }
@@ -487,35 +513,40 @@ function endEarly() { completeSession(true); }
 
 function renderDone(summary) {
   stopRest();
+  celebrateNext = true;
   app.innerHTML = `
     <img class="hero" src="assets/michi-done.webp" alt="Michi celebrating">
     <div class="display">workout done, good job ${esc(person.displayName)} 🦋</div>
-    ${summary.partial ? `<p class="center muted">Partial session logged — still counts.</p>` : ""}
-    <div class="card"><h2>Summary</h2>
-      ${summary.entries.map((e) => `<p>${e.skipped ? "⏭" : "✓"} ${esc(e.name)}${e.substituted ? " (sub)" : ""}${e.skipped ? " — skipped" : ` — ${e.sets.join(", ")}${e.unit === "seconds" ? "s" : ""}`}</p>`).join("") || "<p>No exercises logged.</p>"}
-      ${summary.advances.map((a) => `<p class="goal">${esc(a)}</p>`).join("")}
+    ${burstHtml(false)}
+    ${summary.partial ? `<p class="center muted">Partial — logged</p>` : ""}
+    <div class="card">
+      ${summary.entries.map((e) => `<p>${e.skipped ? "⏭" : "✓"} ${esc(e.name)}</p>`).join("") || "<p>Nothing logged</p>"}
     </div>
-    <button class="primary" id="back-routine">Back to routine</button>`;
+    <details><summary>Details</summary><div class="details-body">
+      ${summary.entries.map((e) => `<p>${esc(e.name)}${e.substituted ? " (sub)" : ""}${e.skipped ? " — skipped" : ` — ${e.sets.join(", ")}${e.unit === "seconds" ? "s" : ""}`}</p>`).join("")}
+      ${summary.advances.map((a) => `<p class="goal">${esc(a)}</p>`).join("")}
+    </div></details>
+    <button class="primary" id="back-routine">Routine</button>`;
   document.getElementById("back-routine").onclick = renderRoutine;
 }
 
 function renderSetup() {
   stopRest();
   app.innerHTML = `
-    <h1>Setup &amp; backup</h1>
+    <h1>Setup</h1>
     <div class="card">
       <p class="goal">Install Michi Gym BEFORE your first workout — Safari and the home-screen app keep separate data on iPhone.</p>
       <ol>
         <li>Open rafi-chow.github.io/michi-gym in Safari.</li>
-        <li>Tap ⋯ then Share (older iOS: tap the Share icon in the toolbar).</li>
-        <li>Scroll down and tap Add to Home Screen. Don't see it? Scroll to Edit Actions and add it.</li>
-        <li>Keep Open as Web App on if shown, name it Michi Gym, tap Add.</li>
+        <li>Tap ⋯ → Share (older iOS: Share icon).</li>
+        <li>Tap Add to Home Screen (missing? Edit Actions → add it).</li>
+        <li>Open as Web App on, name: Michi Gym, tap Add.</li>
         <li>Open Michi Gym from your home screen from now on.</li>
       </ol>
-      <p class="muted">Your progress lives on this phone only. Export a backup below; import moves data between Safari and the home-screen app.</p>
+      <p class="muted">Progress lives on this phone. Backup below moves it between Safari and the app.</p>
     </div>
     <h2>Backup</h2>
-    <textarea id="backup-text" aria-label="Backup JSON" placeholder="Exported backup appears here; paste one here to import"></textarea>
+    <textarea id="backup-text" aria-label="Backup JSON" placeholder="Paste backup here to import"></textarea>
     <div class="row">
       <button id="export-btn">Export</button>
       <button id="import-btn">Import</button>
@@ -526,7 +557,7 @@ function renderSetup() {
   const msg = document.getElementById("backup-msg");
   document.getElementById("export-btn").onclick = () => {
     text.value = exportState(store.state);
-    msg.textContent = "Backup ready — copy it somewhere safe.";
+    msg.textContent = "Copy it somewhere safe.";
   };
   document.getElementById("import-btn").onclick = () => {
     try {
@@ -547,6 +578,12 @@ async function boot() {
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   window.__michi = { store, get session() { return session; }, routine };
+  new MutationObserver(() => {
+    app.classList.remove("screen-in"); void app.offsetWidth; app.classList.add("screen-in");
+  }).observe(app, { childList: true });
   renderWelcome();
+  setTimeout(() => { for (const src of ["assets/michi-rest-butterfly.webp", "assets/michi-done.webp"]) {
+    const im = new Image(); im.src = src; im.decode?.().catch(() => {});
+  } }, 0);
 }
 boot();

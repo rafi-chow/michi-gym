@@ -1,10 +1,10 @@
-const CACHE = "michi-gym-v1";
+const CACHE = "michi-gym-v2";
 const ASSETS = [
   ".", "index.html", "app.js", "logic.js", "styles.css",
   "routine-kriti.json", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
-  "assets/michi-press-bottom.webp", "assets/michi-press-mid.webp",
-  "assets/michi-press-top.webp", "assets/michi-rest-butterfly.webp",
+  "assets/michi-press-down.webp", "assets/michi-press-up.webp",
+  "assets/michi-rest-butterfly.webp",
   "assets/michi-done.webp", "assets/smith.webp", "assets/dumbbell-bench.webp",
   "assets/hip-abduction.webp", "assets/lat-pulldown.webp", "assets/cable-station.webp",
   "assets/split-squat-bench.webp", "assets/leg-curl.webp", "assets/chest-press.webp",
