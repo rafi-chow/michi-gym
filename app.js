@@ -1,6 +1,7 @@
 import {
   createStore, applyProgression, countPriorCompleted, keyFor,
   exportState, importState, restRemainingSec, STORAGE_KEY,
+  repFloorAction, repFloorBreach,
 } from "./logic.js";
 
 const HOWTO = {
@@ -18,12 +19,11 @@ const HOWTO = {
   "Dead bug": "https://www.youtube.com/watch?v=qTkyDmkH8yo",
   "Dumbbell Romanian deadlift": "https://www.youtube.com/shorts/hu3jRvTc_po",
   "Dumbbell bench press": "https://www.youtube.com/shorts/uReokn5yCPk",
-  "Dumbbell curl": "https://www.youtube.com/shorts/Uw8K7SIK0Xw",
+  "Bicep curl machine": "https://www.youtube.com/shorts/CoL4zFdi_jI",
   "Dumbbell fly": "https://www.youtube.com/shorts/rk8YayRoTRQ",
   "Dumbbell hip thrust": "https://www.youtube.com/shorts/T4WaXJ33ELE",
   "Dumbbell lateral raise": "https://www.youtube.com/shorts/Myim1WH6Qec",
   "Dumbbell overhead extension": "https://www.youtube.com/shorts/b_r_LW4HEcM",
-  "Glute-biased split squat": "https://www.youtube.com/shorts/cV6bo2sGG8g",
   "Goblet squat": "https://www.youtube.com/shorts/ABM0t-3u_Jk",
   "High step-up": "https://www.youtube.com/results?search_query=high+step+up+glute+form+shorts",
   "Lat pulldown": "https://www.instagram.com/reel/DbbFEmyR_pg/",
@@ -38,7 +38,9 @@ const HOWTO = {
   "Seated cable row": "https://www.youtube.com/shorts/D49-5l63TUE",
   "Seated leg curl": "https://www.youtube.com/shorts/xdbEG3xGLI8",
   "Seated row machine": "https://www.instagram.com/reel/DgYYQMPS9hH/",
-  "Smith hip thrust": "https://www.youtube.com/shorts/7BVIyl4z-88"
+  "Smith hip thrust": "https://www.youtube.com/shorts/7BVIyl4z-88",
+  "Smith split squat": "https://www.youtube.com/shorts/UxakEBOnfsk",
+  "Tricep extension machine": "https://www.youtube.com/shorts/oy_AZhjxcMs"
 };
 
 const howToUrl = (ex) =>
@@ -81,19 +83,41 @@ function newSession(dayId) {
   store.state.substitutions = {};
   session = {
     day: dayId, exerciseIdx: 0, setIdx: 0, side: null, restEndTs: null,
-    phase: "exercise", entries: {}, currentSets: [], advances: [],
+    phase: "exercise", entries: {}, currentSets: [], advances: [], repFloorFired: {},
     partial: false, startedDate: todayStr(),
   };
   persistSession();
 }
+let burstToken = 0;
 function burstHtml(chip = true) {
   if (!celebrateNext) return "";
   celebrateNext = false;
-  const flies = Array.from({ length: 12 }, (_, i) => {
-    const a = (i / 12) * Math.PI * 2, d = 40 + (i % 4) * 27;
-    return `<span class="burst-fly" style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d - 40)}px;--rot:${(i % 2 ? 1 : -1) * 40}deg;animation-delay:${i * 30}ms"></span>`;
-  }).join("");
-  return `<div class="burst" aria-hidden="true">${flies}</div>${chip ? '<span class="capable-chip">capable ✓</span>' : ""}`;
+  // Defer the 12-fly burst to the next frame: inserting it in the same
+  // task as the screen render stacks style/layout/paint into one
+  // >50ms long task at 4x CPU throttle.
+  const token = ++burstToken;
+  // MessageChannel: a separate task after the render task (rAF would
+  // stack into the frame's style/layout/paint task).
+  const ch = new MessageChannel();
+  ch.port1.onmessage = () => {
+    if (token !== burstToken) return;
+    const slot = document.querySelector(".burst-slot");
+    if (!slot) return;
+    const flies = Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2, d = 40 + (i % 4) * 27;
+      return `<span class="burst-fly" style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d - 40)}px;--rot:${(i % 2 ? 1 : -1) * 40}deg;animation-delay:${i * 30}ms"></span>`;
+    }).join("");
+    slot.innerHTML = `<div class="burst" aria-hidden="true">${flies}</div>${chip ? '<span class="capable-chip">capable ✓</span>' : ""}`;
+  };
+  ch.port2.postMessage(null);
+  return `<div class="burst-slot"></div>`;
+}
+function preloadImages(srcs) {
+  // Decode off the render path: idle time, never the click/celebration task.
+  const run = () => { for (const src of srcs)
+    if (src) { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); } };
+  // 350ms: after the render/celebration frame, well before the next set.
+  setTimeout(run, 350);
 }
 function tick(el, dir) {
   if (!el) return;
@@ -111,8 +135,9 @@ function effective(day, base) {
 }
 
 function goalText(ex, goal) {
-  if (ex.unit === "seconds") return `${ex.sets} × ${goal.goalSeconds}s`;
-  return `${ex.sets} × ${goal.goalReps}${ex.perSide ? " / side" : ""}`;
+  const [low, high] = ex.repRange;
+  if (ex.unit === "seconds") return `${ex.sets} × ${low}–${high}s, min ${low}s`;
+  return `${ex.sets} × ${low}–${high}${ex.perSide ? " / side" : ""}, min ${low}`;
 }
 function weightText(ex, weight) {
   if (ex.load.kind === "bodyweight" && !(weight > 0)) return "bodyweight";
@@ -197,6 +222,7 @@ function currentContext() {
 
 function renderExercise() {
   stopRest();
+  window.scrollTo(0, 0);
   const { day, base, ex, isSub, goal, weight } = currentContext();
   session.phase = "exercise";
   if (ex.perSide && !session.side) session.side = "left";
@@ -235,7 +261,7 @@ function renderExercise() {
     <div class="ex-links">
       <a class="howto" id="howto" href="${esc(howToUrl(ex))}" target="_blank" rel="noopener">How to ▶</a>
       <details id="ex-details">
-        <summary>Form tips &amp; swap</summary>
+        <summary>Form &amp; swap</summary>
         <div class="details-body">
           ${isSub ? '<span class="chip">sub</span>' : ""}${base.optional ? '<span class="chip">optional</span>' : ""}
           <p class="cue">${esc(ex.cue)}</p>
@@ -252,8 +278,7 @@ function renderExercise() {
     </div>`;
 
   const nextEx = day.exercises[session.exerciseIdx + 1];
-  setTimeout(() => { for (const src of [nextEx?.image, "assets/michi-rest-butterfly.webp"])
-    if (src) { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); } }, 0);
+  preloadImages([nextEx?.image, "assets/michi-rest-butterfly.webp"]);
   let reps = target;
   const rVal = document.getElementById("r-value");
   document.getElementById("r-minus").onclick = () => { reps = Math.max(0, reps - 1); rVal.textContent = reps; tick(rVal, -1); };
@@ -286,29 +311,126 @@ function renderExercise() {
   };
 }
 
+// ---- rep-floor blocking popup (§11.4) ----
+// Weight/goal change applies ONLY on acknowledgment; pending state is
+// persisted so a reload re-shows the popup instead of bypassing it.
+function repFloorPending({ day, base, ex, isSub, goal, weight, variation, continuation }) {
+  let message, button;
+  if (variation) {
+    message = `Below the minimum — too heavy for now. Easier: ${variation}. You've got this.`;
+    button = "Got it";
+  } else if (typeof weight === "number") {
+    const suffix = ex.load.kind === "smith-plates" ? " lb plates"
+      : ex.load.kind === "per-hand" ? " lb / hand" : " lb";
+    message = `Below the minimum — that weight's too heavy. Dropping to ${weight}${suffix}. You've got this.`;
+    button = "Got it — lower it";
+  } else {
+    message = "Below the minimum — that weight's too heavy. Dropping one step. You've got this.";
+    button = "Got it — lower it";
+  }
+  return {
+    kind: continuation.type === "finish" ? "finish" : "mid",
+    message, button, dayId: day.id, exerciseId: base.id, isSub,
+    goal, weight, continuation,
+  };
+}
+
+function renderRepFloorModal() {
+  const pending = store.state.pendingRepFloor;
+  if (!pending || document.getElementById("repfloor-modal")) return;
+  stopRest();
+  const overlay = document.createElement("div");
+  overlay.id = "repfloor-modal";
+  overlay.className = "modal-backdrop";
+  overlay.innerHTML = `
+    <div class="modal" role="alertdialog" aria-modal="true" aria-label="Weight too heavy">
+      <p class="modal-text">${esc(pending.message)}</p>
+      <button class="primary" id="repfloor-ack">${esc(pending.button)}</button>
+    </div>`;
+  document.body.appendChild(overlay);
+  // No dismiss path: backdrop tap, Escape, and back/popstate never close it.
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) e.preventDefault(); });
+  overlay.addEventListener("keydown", (e) => { if (e.key === "Escape") e.preventDefault(); });
+  document.addEventListener("keydown", repFloorEscape, true);
+  window.addEventListener("popstate", repFloorPopstate);
+  document.getElementById("repfloor-ack").onclick = acknowledgeRepFloor;
+  document.getElementById("repfloor-ack").focus();
+}
+function repFloorEscape(e) {
+  if (store.state.pendingRepFloor && e.key === "Escape") e.preventDefault();
+}
+function repFloorPopstate() {
+  if (store.state.pendingRepFloor) renderRepFloorModal();
+}
+
+function acknowledgeRepFloor() {
+  const pending = store.state.pendingRepFloor;
+  if (!pending) return;
+  store.setGoal(pending.dayId, pending.exerciseId, pending.goal, pending.isSub);
+  store.setWeight(pending.dayId, pending.exerciseId, pending.weight, pending.isSub);
+  store.state.pendingRepFloor = null;
+  store.save();
+  document.removeEventListener("keydown", repFloorEscape, true);
+  window.removeEventListener("popstate", repFloorPopstate);
+  document.getElementById("repfloor-modal")?.remove();
+  const c = pending.continuation;
+  if (c.type === "rest") {
+    session.afterRest = c.afterRest;
+    startRest(c.restSec);
+  } else if (c.type === "toggle") {
+    renderToggle();
+  } else if (c.type === "finish") {
+    finalizeEntry(c.entry, c.note, c.capable);
+  }
+}
+
 function completeSet(reps) {
-  const { day, base, ex, isSub } = currentContext();
+  const { day, base, ex, isSub, goal, weight } = currentContext();
   session.currentSets.push(reps);
   const totalUnits = ex.sets * (ex.perSide ? 2 : 1);
   const isFinalUnit = session.currentSets.length >= totalUnits;
 
+  let continuation;
   if (isFinalUnit) {
+    continuation = { type: "toggle" };
+  } else {
+    let restSec, nextSide = session.side, nextSet = session.setIdx;
+    if (ex.perSide && session.side === "left") {
+      restSec = ex.restBetweenLegsSec ?? ex.restSec;
+      nextSide = "right";
+    } else {
+      restSec = ex.restSec;
+      nextSet = session.setIdx + 1;
+      nextSide = ex.perSide ? "left" : null;
+    }
+    continuation = { type: "rest", restSec, afterRest: { setIdx: nextSet, side: nextSide } };
+  }
+
+  // First-set breach fires immediately, before rest/next (§11.4).
+  const firstUnits = ex.perSide ? 2 : 1;
+  const firedKey = `${day.id}:${base.id}:${isSub ? "sub" : "main"}`;
+  if (session.currentSets.length === firstUnits &&
+      repFloorBreach({ ex, sets: session.currentSets }).first &&
+      !session.repFloorFired?.[firedKey]) {
+    session.repFloorFired = { ...(session.repFloorFired || {}), [firedKey]: true };
+    const a = repFloorAction({ ex, goal, weight });
+    store.state.pendingRepFloor = repFloorPending({
+      day, base, ex, isSub, goal: a.goal, weight: a.weight,
+      variation: a.variation, continuation,
+    });
+    persistSession();
+    store.save();
+    renderRepFloorModal();
+    return;
+  }
+
+  if (continuation.type === "toggle") {
     session.phase = "toggle";
     persistSession();
     return renderToggle();
   }
-  // rest: between legs vs between sets
-  let restSec, nextSide = session.side, nextSet = session.setIdx;
-  if (ex.perSide && session.side === "left") {
-    restSec = ex.restBetweenLegsSec ?? ex.restSec;
-    nextSide = "right";
-  } else {
-    restSec = ex.restSec;
-    nextSet = session.setIdx + 1;
-    nextSide = ex.perSide ? "left" : null;
-  }
-  session.afterRest = { setIdx: nextSet, side: nextSide };
-  startRest(restSec);
+  session.afterRest = continuation.afterRest;
+  startRest(continuation.restSec);
 }
 
 function startRest(restSec) {
@@ -472,21 +594,42 @@ function finishExercise(flags) {
   if (flags.balance === undefined && store.state.balanceConfirmed[base.id]) flags.balance = true;
 
   const prior = countPriorCompleted(store.state.history, base.id);
+  const firedKey = `${day.id}:${base.id}:${isSub ? "sub" : "main"}`;
   const result = applyProgression({
     ex, goal, weight, sets: session.currentSets, flags, priorCompleted: prior,
+    repFloorAlreadyFired: !!session.repFloorFired?.[firedKey],
   });
+  const entry = {
+    exerciseId: base.id, name: ex.name, sets: [...session.currentSets],
+    unit: ex.unit, weight, substituted: isSub, skipped: false, note: result.note,
+  };
+
+  // Rep-floor at session end (strikes / fallback): blocking popup before
+  // next exercise; goal/weight persist only on acknowledgment.
+  if (result.repFloor) {
+    store.state.pendingRepFloor = repFloorPending({
+      day, base, ex, isSub, goal: result.goal, weight: result.weight,
+      variation: result.repFloor.variation,
+      continuation: { type: "finish", entry, note: result.note, capable: result.capable },
+    });
+    persistSession();
+    store.save();
+    renderRepFloorModal();
+    return;
+  }
+
   store.setGoal(day.id, base.id, result.goal, isSub);
   if (result.weight !== weight) store.setWeight(day.id, base.id, result.weight, isSub);
   if (ex.progression.type === "load-first" && result.weight !== weight)
     delete store.state.balanceConfirmed[base.id];
   store.save();
+  finalizeEntry(entry, result.note, result.capable);
+}
 
-  session.entries[base.id] = {
-    exerciseId: base.id, name: ex.name, sets: [...session.currentSets],
-    unit: ex.unit, weight, substituted: isSub, skipped: false, note: result.note,
-  };
-  session.advances.push(`${ex.name}: ${result.note}`);
-  if (result.capable) celebrateNext = true;
+function finalizeEntry(entry, note, capable) {
+  session.entries[entry.exerciseId] = entry;
+  session.advances.push(`${entry.name}: ${note}`);
+  if (capable) celebrateNext = true;
   advanceExercise();
 }
 
@@ -611,6 +754,7 @@ function renderSetup() {
       store.replace(importState(text.value));
       session = store.state.inProgress;
       msg.textContent = "Import complete ✓";
+      if (store.state.pendingRepFloor) renderRepFloorModal();
     } catch (err) {
       msg.textContent = err.message;
     }
@@ -642,11 +786,17 @@ async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   window.__michi = { store, get session() { return session; }, routine };
   new MutationObserver(() => {
-    app.classList.remove("screen-in"); void app.offsetWidth; app.classList.add("screen-in");
+    // Restart screen-in in a separate task: the old remove/offsetWidth/add
+    // forced a synchronous layout inside the click task (>50ms long tasks
+    // at 4x throttle). Removing now and re-adding via MessageChannel
+    // restarts the CSS animation without the reflow.
+    app.classList.remove("screen-in");
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => app.classList.add("screen-in");
+    ch.port2.postMessage(null);
   }).observe(app, { childList: true });
   renderWelcome();
-  setTimeout(() => { for (const src of ["assets/michi-rest-butterfly.webp", "assets/michi-done.webp"]) {
-    const im = new Image(); im.src = src; im.decode?.().catch(() => {});
-  } }, 0);
+  if (store.state.pendingRepFloor) renderRepFloorModal();
+  preloadImages(["assets/michi-rest-butterfly.webp", "assets/michi-done.webp"]);
 }
 boot();

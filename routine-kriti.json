@@ -250,10 +250,10 @@
               }
             },
             {
-              "id": "dumbbell-curl",
-              "name": "Dumbbell curl",
-              "image": "assets/dumbbell-bench.webp",
-              "imageNote": "dumbbell-bench illustration reused for dumbbell arm work",
+              "id": "bicep-curl-machine",
+              "name": "Bicep curl machine",
+              "image": "assets/bicep-curl-machine.webp",
+              "imageNote": "bicep-curl-machine illustration",
               "sets": 2,
               "repRange": [
                 10,
@@ -261,12 +261,12 @@
               ],
               "unit": "reps",
               "load": {
-                "kind": "per-hand",
-                "value": 10,
+                "kind": "stack",
+                "value": 25,
                 "unit": "lb",
-                "label": "10 lb per hand"
+                "label": "25 lb pin — calibration start (pin step assumed 5 lb)"
               },
-              "weightStep": 2.5,
+              "weightStep": 5,
               "restSec": 60,
               "restBetweenLegsSec": null,
               "perSide": false,
@@ -275,7 +275,7 @@
                 "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
               },
               "optional": true,
-              "cue": "Elbows pinned, full stretch, no shoulder swing",
+              "cue": "Seat so elbows align with pivot, full stretch, no shoulder help",
               "sub": {
                 "name": "Cable curl",
                 "image": "assets/cable-station.webp",
@@ -304,10 +304,10 @@
               }
             },
             {
-              "id": "cable-crunch",
-              "name": "Cable crunch",
-              "image": "assets/cable-station.webp",
-              "imageNote": "cable-station illustration",
+              "id": "ab-crunch-machine",
+              "name": "Ab crunch machine",
+              "image": "assets/ab-crunch-machine.webp",
+              "imageNote": "ab-crunch-machine illustration",
               "sets": 2,
               "repRange": [
                 10,
@@ -316,11 +316,11 @@
               "unit": "reps",
               "load": {
                 "kind": "stack",
-                "value": 35,
+                "value": 30,
                 "unit": "lb",
-                "label": "35 lb stack"
+                "label": "30 lb pin — calibration start (pin step assumed 5 lb)"
               },
-              "weightStep": 2.5,
+              "weightStep": 5,
               "restSec": 60,
               "restBetweenLegsSec": null,
               "perSide": false,
@@ -329,11 +329,11 @@
                 "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
               },
               "optional": false,
-              "cue": "Kneel facing stack, rope at forehead, flex spine (ribs to pelvis), hips stay fixed",
+              "cue": "Flex spine ribs-to-pelvis, hips fixed; check pad fit 5'4\" session 1",
               "sub": {
-                "name": "Ab crunch machine",
+                "name": "Cable crunch",
                 "image": "assets/cable-station.webp",
-                "imageNote": "cable-station illustration reused for ab crunch machine",
+                "imageNote": "cable-station illustration",
                 "sets": 2,
                 "repRange": [
                   10,
@@ -342,12 +342,12 @@
                 "unit": "reps",
                 "load": {
                   "kind": "stack",
-                  "value": 40,
+                  "value": 35,
                   "unit": "lb",
-                  "label": "40 lb"
+                  "label": "35 lb stack"
                 },
-                "weightStep": 5,
-                "cue": "Flex spine, ribs to pelvis, hips fixed",
+                "weightStep": 2.5,
+                "cue": "Kneel facing stack, rope at forehead, flex spine (ribs to pelvis), hips stay fixed",
                 "restSec": 60,
                 "restBetweenLegsSec": null,
                 "perSide": false,
@@ -441,10 +441,10 @@
           },
           "exercises": [
             {
-              "id": "dumbbell-hip-thrust",
-              "name": "Dumbbell hip thrust",
-              "image": "assets/dumbbell-bench.webp",
-              "imageNote": "dumbbell-bench illustration",
+              "id": "smith-hip-thrust",
+              "name": "Smith hip thrust",
+              "image": "assets/smith.webp",
+              "imageNote": "smith illustration",
               "sets": 2,
               "repRange": [
                 12,
@@ -452,10 +452,10 @@
               ],
               "unit": "reps",
               "load": {
-                "kind": "single-dumbbell",
-                "value": 30,
+                "kind": "smith-plates",
+                "value": 25,
                 "unit": "lb",
-                "label": "30 lb single dumbbell on hips"
+                "label": "plates +25 lb (total approx 40-45 lb; Smith bar counterbalanced ~15-20 lb)"
               },
               "weightStep": 5,
               "restSec": 90,
@@ -466,11 +466,11 @@
                 "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
               },
               "optional": false,
-              "cue": "Upper back on bench, vertical shins, pause/squeeze at lockout",
+              "cue": "Upper back on bench, vertical shins at top, chin tucked, ribs down, pause and squeeze 1s at lockout. Bring barbell pad.",
               "sub": {
-                "name": "Smith hip thrust",
-                "image": "assets/smith.webp",
-                "imageNote": "smith illustration",
+                "name": "Dumbbell hip thrust",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration",
                 "sets": 2,
                 "repRange": [
                   12,
@@ -478,13 +478,13 @@
                 ],
                 "unit": "reps",
                 "load": {
-                  "kind": "smith-plates",
-                  "value": 25,
+                  "kind": "single-dumbbell",
+                  "value": 30,
                   "unit": "lb",
-                  "label": "plates +25 lb (total approx 40-45 lb; Smith bar counterbalanced ~15-20 lb)"
+                  "label": "30 lb single dumbbell on hips"
                 },
                 "weightStep": 5,
-                "cue": "Upper back on bench, vertical shins at top, chin tucked, ribs down, pause and squeeze 1s at lockout. Bring barbell pad.",
+                "cue": "Upper back on bench, vertical shins, pause/squeeze at lockout",
                 "restSec": 90,
                 "restBetweenLegsSec": null,
                 "perSide": false,
@@ -495,10 +495,10 @@
               }
             },
             {
-              "id": "split-squat",
-              "name": "Glute-biased split squat",
-              "image": "assets/split-squat-bench.webp",
-              "imageNote": "split-squat-bench illustration",
+              "id": "smith-split-squat",
+              "name": "Smith split squat",
+              "image": "assets/smith-split-squat.webp",
+              "imageNote": "smith-split-squat illustration",
               "sets": 2,
               "repRange": [
                 8,
@@ -506,21 +506,21 @@
               ],
               "unit": "reps",
               "load": {
-                "kind": "bodyweight",
+                "kind": "smith-plates",
                 "value": 0,
                 "unit": "lb",
-                "label": "bodyweight"
+                "label": "empty Smith bar (plates +0 lb); set safety stops"
               },
               "weightStep": 5,
               "restSec": 60,
               "restBetweenLegsSec": 60,
               "perSide": true,
               "progression": {
-                "type": "load-first",
-                "detail": "Load-first: bodyweight 2x8-10/leg. When both legs capable at 8 AND balance-confirm toggle confirmed (shown after final set, persisted per exercise, reset if load changes) AND week 2+ (prior history count>=1 completed non-substituted non-skipped split-squat sessions at session start), add 10 lb/hand before reps, goal resets to 8, then double progression 8->9->10->weight +5 lb/hand. If capable but balance not confirmed, goal holds at 8 (no rep advance, no load) until confirmed."
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
               },
               "optional": false,
-              "cue": "Long stride, torso leaned slightly forward, front shin near-vertical, push through front heel",
+              "cue": "Long stride, slight lean, front shin near-vertical, push front heel; safety stops set",
               "sub": {
                 "name": "High step-up",
                 "image": "assets/split-squat-bench.webp",
@@ -543,8 +543,8 @@
                 "restBetweenLegsSec": 60,
                 "perSide": true,
                 "progression": {
-                  "type": "load-first",
-                  "detail": "Load-first: bodyweight 2x8-10/leg. When both legs capable at 8 AND balance-confirm toggle confirmed (shown after final set, persisted per exercise, reset if load changes) AND week 2+ (prior history count>=1 completed non-substituted non-skipped split-squat sessions at session start), add 10 lb/hand before reps, goal resets to 8, then double progression 8->9->10->weight +5 lb/hand. If capable but balance not confirmed, goal holds at 8 (no rep advance, no load) until confirmed."
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
                 }
               }
             },
@@ -765,10 +765,10 @@
               }
             },
             {
-              "id": "triceps-pushdown",
-              "name": "Cable triceps pushdown",
-              "image": "assets/cable-station.webp",
-              "imageNote": "cable-station illustration",
+              "id": "tricep-extension-machine",
+              "name": "Tricep extension machine",
+              "image": "assets/tricep-extension-machine.webp",
+              "imageNote": "tricep-extension-machine illustration",
               "sets": 2,
               "repRange": [
                 10,
@@ -779,9 +779,9 @@
                 "kind": "stack",
                 "value": 25,
                 "unit": "lb",
-                "label": "25 lb"
+                "label": "25 lb pin — calibration start (pin step assumed 5 lb)"
               },
-              "weightStep": 2.5,
+              "weightStep": 5,
               "restSec": 60,
               "restBetweenLegsSec": null,
               "perSide": false,
@@ -790,11 +790,11 @@
                 "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
               },
               "optional": true,
-              "cue": "Elbows pinned to ribs, full lockout, rope or straight bar",
+              "cue": "Elbows pinned, full lockout, control return",
               "sub": {
-                "name": "Dumbbell overhead extension",
-                "image": "assets/dumbbell-bench.webp",
-                "imageNote": "dumbbell-bench illustration reused for dumbbell arm work",
+                "name": "Cable triceps pushdown",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
                 "sets": 2,
                 "repRange": [
                   10,
@@ -802,13 +802,13 @@
                 ],
                 "unit": "reps",
                 "load": {
-                  "kind": "single-dumbbell",
-                  "value": 15,
+                  "kind": "stack",
+                  "value": 25,
                   "unit": "lb",
-                  "label": "15 lb single dumbbell"
+                  "label": "25 lb"
                 },
                 "weightStep": 2.5,
-                "cue": "Elbows pinned, full lockout overhead",
+                "cue": "Elbows pinned to ribs, full lockout, rope or straight bar",
                 "restSec": 60,
                 "restBetweenLegsSec": null,
                 "perSide": false,
@@ -1334,10 +1334,10 @@
               }
             },
             {
-              "id": "cable-crunch",
-              "name": "Cable crunch",
-              "image": "assets/cable-station.webp",
-              "imageNote": "cable-station illustration",
+              "id": "ab-crunch-machine",
+              "name": "Ab crunch machine",
+              "image": "assets/ab-crunch-machine.webp",
+              "imageNote": "ab-crunch-machine illustration",
               "sets": 2,
               "repRange": [
                 10,
@@ -1346,11 +1346,11 @@
               "unit": "reps",
               "load": {
                 "kind": "stack",
-                "value": 35,
+                "value": 30,
                 "unit": "lb",
-                "label": "35 lb stack"
+                "label": "30 lb pin — calibration start (pin step assumed 5 lb)"
               },
-              "weightStep": 2.5,
+              "weightStep": 5,
               "restSec": 60,
               "restBetweenLegsSec": null,
               "perSide": false,
@@ -1359,11 +1359,11 @@
                 "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom."
               },
               "optional": false,
-              "cue": "Kneel facing stack, rope at forehead, flex spine, hips fixed",
+              "cue": "Flex spine ribs-to-pelvis, hips fixed; check pad fit 5'4\" session 1",
               "sub": {
-                "name": "Ab crunch machine",
+                "name": "Cable crunch",
                 "image": "assets/cable-station.webp",
-                "imageNote": "cable-station illustration reused for ab crunch machine",
+                "imageNote": "cable-station illustration",
                 "sets": 2,
                 "repRange": [
                   10,
@@ -1372,12 +1372,12 @@
                 "unit": "reps",
                 "load": {
                   "kind": "stack",
-                  "value": 40,
+                  "value": 35,
                   "unit": "lb",
-                  "label": "40 lb"
+                  "label": "35 lb stack"
                 },
-                "weightStep": 5,
-                "cue": "Flex spine, ribs to pelvis, hips fixed",
+                "weightStep": 2.5,
+                "cue": "Kneel facing stack, rope at forehead, flex spine, hips fixed",
                 "restSec": 60,
                 "restBetweenLegsSec": null,
                 "perSide": false,

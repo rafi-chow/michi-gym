@@ -1,4 +1,4 @@
-const CACHE = "michi-gym-v4";
+const CACHE = "michi-gym-v5";
 const ASSETS = [
   ".", "index.html", "app.js", "logic.js", "styles.css",
   "routine-kriti.json", "manifest.webmanifest",
@@ -9,7 +9,9 @@ const ASSETS = [
   "assets/hip-abduction.webp", "assets/lat-pulldown.webp", "assets/cable-station.webp",
   "assets/split-squat-bench.webp", "assets/leg-curl.webp", "assets/chest-press.webp",
   "assets/pec-deck.webp", "assets/leg-press.webp", "assets/seated-row.webp",
-  "assets/captains-chair.webp"
+  "assets/captains-chair.webp", "assets/bicep-curl-machine.webp",
+  "assets/ab-crunch-machine.webp", "assets/smith-split-squat.webp",
+  "assets/tricep-extension-machine.webp"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
