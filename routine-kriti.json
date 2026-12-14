@@ -1457,24 +1457,24 @@
           "title": "Pull + push + arms",
           "exercises": [
             {
-              "id": "mon-assisted-pullup",
-              "name": "Assisted pull-up machine",
-              "image": "assets/assisted-pullup-machine.webp",
-              "imageNote": "assisted-pullup-machine illustration",
+              "id": "mon-lat-pulldown",
+              "name": "Lat pulldown",
+              "image": "assets/lat-pulldown.webp",
+              "imageNote": "lat-pulldown illustration",
               "sets": 3,
               "repRange": [
-                6,
-                8
+                8,
+                10
               ],
               "unit": "reps",
               "load": {
-                "kind": "assist",
-                "value": 70,
+                "kind": "stack",
+                "value": 85,
                 "unit": "lb",
-                "label": "70 lb assist — calibration start (pin step assumed 5 lb)"
+                "label": "85 lb pin — calibration start (pin step assumed 5 lb)"
               },
               "weightStep": 5,
-              "restSec": 120,
+              "restSec": 90,
               "restBetweenLegsSec": null,
               "perSide": false,
               "progression": {
@@ -1482,11 +1482,11 @@
                 "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
               },
               "optional": false,
-              "cue": "Full hang to chin over, no swing",
+              "cue": "Bar to upper chest, ribs down",
               "sub": {
-                "name": "Lat pulldown",
-                "image": "assets/lat-pulldown.webp",
-                "imageNote": "lat-pulldown illustration",
+                "name": "Assisted pull-up machine",
+                "image": "assets/assisted-pullup-machine.webp",
+                "imageNote": "assisted-pullup-machine illustration",
                 "sets": 3,
                 "repRange": [
                   6,
@@ -1494,13 +1494,13 @@
                 ],
                 "unit": "reps",
                 "load": {
-                  "kind": "stack",
-                  "value": 85,
+                  "kind": "assist",
+                  "value": 70,
                   "unit": "lb",
-                  "label": "85 lb"
+                  "label": "70 lb assist"
                 },
                 "weightStep": 5,
-                "cue": "Bar to upper chest, ribs down",
+                "cue": "Full hang to chin over, no swing",
                 "restSec": 120,
                 "restBetweenLegsSec": null,
                 "perSide": false,
@@ -2283,24 +2283,24 @@
           "title": "Pull + shoulders + arms",
           "exercises": [
             {
-              "id": "fri-assisted-pullup",
-              "name": "Assisted pull-up machine",
-              "image": "assets/assisted-pullup-machine.webp",
-              "imageNote": "assisted-pullup-machine illustration",
+              "id": "fri-lat-pulldown",
+              "name": "Lat pulldown",
+              "image": "assets/lat-pulldown.webp",
+              "imageNote": "lat-pulldown illustration",
               "sets": 3,
               "repRange": [
-                6,
-                8
+                8,
+                10
               ],
               "unit": "reps",
               "load": {
-                "kind": "assist",
-                "value": 70,
+                "kind": "stack",
+                "value": 85,
                 "unit": "lb",
-                "label": "70 lb assist — calibration start (pin step assumed 5 lb)"
+                "label": "85 lb pin — calibration start (pin step assumed 5 lb)"
               },
               "weightStep": 5,
-              "restSec": 120,
+              "restSec": 90,
               "restBetweenLegsSec": null,
               "perSide": false,
               "progression": {
@@ -2308,11 +2308,11 @@
                 "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
               },
               "optional": false,
-              "cue": "Full hang to chin over, no swing",
+              "cue": "Bar to upper chest, ribs down",
               "sub": {
-                "name": "Lat pulldown",
-                "image": "assets/lat-pulldown.webp",
-                "imageNote": "lat-pulldown illustration",
+                "name": "Assisted pull-up machine",
+                "image": "assets/assisted-pullup-machine.webp",
+                "imageNote": "assisted-pullup-machine illustration",
                 "sets": 3,
                 "repRange": [
                   6,
@@ -2320,13 +2320,13 @@
                 ],
                 "unit": "reps",
                 "load": {
-                  "kind": "stack",
-                  "value": 85,
+                  "kind": "assist",
+                  "value": 70,
                   "unit": "lb",
-                  "label": "85 lb"
+                  "label": "70 lb assist"
                 },
                 "weightStep": 5,
-                "cue": "Bar to upper chest, ribs down",
+                "cue": "Full hang to chin over, no swing",
                 "restSec": 120,
                 "restBetweenLegsSec": null,
                 "perSide": false,
