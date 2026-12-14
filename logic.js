@@ -1,25 +1,39 @@
 // Pure progression + storage logic. Imported by app.js (browser) and node tests.
 export const STORAGE_KEY = "michi-gym-state-v1";
 
-export function defaultState() {
+export const PROFILE_FIELDS = [
+  "weights", "goals", "history", "restExitLog", "inProgress", "skips",
+  "partials", "substitutions", "balanceConfirmed", "rpeFlags",
+  "noRotationFlags", "migrations", "pendingRepFloor", "onboarded",
+];
+const OBJECT_FIELDS = ["weights", "goals", "substitutions", "balanceConfirmed",
+  "rpeFlags", "noRotationFlags", "migrations"];
+const ARRAY_FIELDS = ["history", "restExitLog", "skips", "partials"];
+
+export function defaultProfile(onboarded = false) {
   return {
-    version: 1,
-    weights: {},
-    goals: {},
-    history: [],
-    restExitLog: [],
-    inProgress: null,
-    skips: [],
-    partials: [],
-    substitutions: {},
-    balanceConfirmed: {},
-    rpeFlags: {},
-    noRotationFlags: {},
-    migrations: {},
-    pendingRepFloor: null,
-    soundOn: true,
-    onboarded: false,
+    weights: {}, goals: {}, history: [], restExitLog: [], inProgress: null,
+    skips: [], partials: [], substitutions: {}, balanceConfirmed: {},
+    rpeFlags: {}, noRotationFlags: {}, migrations: {}, pendingRepFloor: null,
+    onboarded,
   };
+}
+
+// v2: one state object, per-profile namespaces, global soundOn (spec §2).
+// Kriti fields are mirrored top-level on every save so v7 code (rollback)
+// still reads her progress; v2 code ignores the mirrors (spec §3).
+export function defaultState() {
+  const state = {
+    version: 2, activeProfile: null, soundOn: true,
+    profiles: { kriti: defaultProfile(false), rafi: defaultProfile(true) },
+  };
+  syncMirrors(state);
+  return state;
+}
+
+export function syncMirrors(state) {
+  for (const f of PROFILE_FIELDS) state[f] = state.profiles.kriti[f];
+  return state;
 }
 
 export const keyFor = (dayId, exerciseId, sub = false) =>
@@ -101,9 +115,10 @@ export const easierVariation = (ex) =>
   : EASIER_VARIATION[ex.id] || "easier variation";
 
 const isBodyweight = (ex) =>
+  ex.load?.kind !== "assist" && (
   ex.progression.type === "bodyweight-tempo" ||
   ex.load?.kind === "bodyweight" ||
-  !ex.weightStep;
+  !ex.weightStep);
 
 /**
  * Rep-floor down action (D5): one step down + goal reset to range bottom,
@@ -123,6 +138,10 @@ export function repFloorAction({ ex, goal, weight }) {
   } else if (isBodyweight(ex)) {
     variation = easierVariation(ex);
     g.tempoStep = Math.max(0, g.tempoStep - 1);
+    g.goalReps = low;
+  } else if (ex.load?.kind === "assist") {
+    // Inverse: below minimum means MORE assistance (spec §4).
+    w = typeof weight === "number" ? weight + ex.weightStep : null;
     g.goalReps = low;
   } else {
     w = typeof weight === "number" ? Math.max(0, weight - ex.weightStep) : null;
@@ -189,7 +208,7 @@ export function applyProgression({ ex, goal, weight, sets, flags = {}, priorComp
   if (breach.first && !repFloorAlreadyFired) {
     const a = repFloorAction({ ex, goal: g, weight: w });
     Object.assign(g, a.goal); w = a.weight;
-    return ret(`below minimum ${breach.minimum} — weight down to ${w}, goal back to ${low}`,
+    return ret(ex.load?.kind === "assist" ? `below minimum ${breach.minimum} — assist up to ${w}, goal back to ${low}` : `below minimum ${breach.minimum} — weight down to ${w}, goal back to ${low}`,
       { trigger: "first-set", newWeight: w, variation: a.variation, minimum: breach.minimum }, false);
   }
   if (breach.later && !grace) {
@@ -197,7 +216,7 @@ export function applyProgression({ ex, goal, weight, sets, flags = {}, priorComp
     if (g.strikes >= 2) {
       const a = repFloorAction({ ex, goal: g, weight: w });
       Object.assign(g, a.goal); w = a.weight;
-      return ret(`below minimum ${breach.minimum} twice — weight down to ${w}, goal back to ${low}`,
+      return ret(ex.load?.kind === "assist" ? `below minimum ${breach.minimum} twice — assist up to ${w}, goal back to ${low}` : `below minimum ${breach.minimum} twice — weight down to ${w}, goal back to ${low}`,
         { trigger: "strikes", newWeight: w, variation: a.variation, minimum: breach.minimum }, false);
     }
     return ret(`below minimum ${breach.minimum} — strike 1, same goal next time`, null, false);
@@ -258,6 +277,15 @@ export function applyProgression({ ex, goal, weight, sets, flags = {}, priorComp
       }
       const held = increaseGate(true);
       if (held) return held;
+      if (ex.load?.kind === "assist") {
+        if (typeof w === "number" && w > 0) {
+          const nw = Math.max(0, w - ex.weightStep);
+          return weightUp(nw, `capable at top — assist down to ${nw}, goal back to ${low}`);
+        }
+        g.goalReps = Math.max(high, g.goalReps) + 1;
+        g.easierVariation = null;
+        return ret(`unassisted — goal now ${g.goalReps} reps`);
+      }
       const nw = typeof w === "number" ? w + ex.weightStep : w;
       return weightUp(nw, `capable at top — weight up to ${nw}, goal back to ${low}`);
     }
@@ -336,35 +364,35 @@ const V2_REMAP = [
   ["wednesday:triceps-pushdown", "wednesday:tricep-extension-machine", 25, 10, "Cable triceps pushdown"],
 ];
 
-export function migrateState(state) {
-  if (state.migrations?.v2Machine === true) return state;
-  for (const [oldKey, newKey, startLoad, low, newSubName] of V2_REMAP) {
-    for (const suffix of ["", ":sub"]) {
-      const o = oldKey + suffix, n = newKey + suffix;
-      if (o in state.weights || o in state.goals) {
-        // Switched equipment: weight resets to start load, never carried.
-        state.weights[n] = startLoad;
-        state.goals[n] = {
-          goalReps: low, goalSeconds: null, tempoStep: 0, capable: false,
-          strikes: 0, graceNext: false, dwellRequired: false,
-          dwellCapableCount: 0, holdSessionsLeft: 0, downFromWeight: null,
-          easierVariation: null,
-        };
+export function migrateState(input) {
+  const state = validateState(input, { tolerant: true });
+  const kriti = state.profiles.kriti;
+  if (kriti.migrations?.v2Machine !== true) {
+    for (const [oldKey, newKey, startLoad, low, newSubName] of V2_REMAP) {
+      for (const suffix of ["", ":sub"]) {
+        const o = oldKey + suffix, n = newKey + suffix;
+        if (o in kriti.weights || o in kriti.goals) {
+          kriti.weights[n] = startLoad;
+          kriti.goals[n] = {
+            goalReps: low, goalSeconds: null, tempoStep: 0, capable: false,
+            strikes: 0, graceNext: false, dwellRequired: false,
+            dwellCapableCount: 0, holdSessionsLeft: 0, downFromWeight: null,
+            easierVariation: null,
+          };
+        }
+        delete kriti.weights[o];
+        delete kriti.goals[o];
       }
-      delete state.weights[o];
-      delete state.goals[o];
+      if (oldKey in kriti.substitutions) {
+        if (kriti.substitutions[oldKey] === newSubName)
+          kriti.substitutions[newKey] = newSubName;
+        delete kriti.substitutions[oldKey];
+      }
     }
-    // Substitution survives only if it still names the new sub.
-    if (oldKey in state.substitutions) {
-      if (state.substitutions[oldKey] === newSubName)
-        state.substitutions[newKey] = newSubName;
-      delete state.substitutions[oldKey];
-    }
+    delete kriti.balanceConfirmed["split-squat"];
+    kriti.migrations = { ...(kriti.migrations || {}), v2Machine: true };
   }
-  delete state.balanceConfirmed["split-squat"];
-  state.migrations = { ...(state.migrations || {}), v2Machine: true };
-  if (state.pendingRepFloor === undefined) state.pendingRepFloor = null;
-  return state;
+  return syncMirrors(state);
 }
 
 // ---- storage ----
@@ -372,60 +400,130 @@ export function createStore(storage) {
   let state;
   try {
     const raw = storage.getItem(STORAGE_KEY);
-    state = raw ? validateState(JSON.parse(raw)) : defaultState();
+    state = raw ? migrateState(JSON.parse(raw)) : defaultState();
   } catch {
     state = defaultState();
   }
-  migrateState(state);
-  const save = () => storage.setItem(STORAGE_KEY, JSON.stringify(state));
-  save(); // persist migration flag / defaults
+  const save = () => {
+    syncMirrors(state);
+    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+  };
+  save(); // persist migration / defaults / mirrors
+  const profile = () => state.profiles[state.activeProfile] || state.profiles.kriti;
   return {
     get state() { return state; },
+    get profile() { return profile(); },
     save,
-    replace(next) { state = migrateState(validateState(next)); save(); },
+    setActiveProfile(id) {
+      if (id !== "kriti" && id !== "rafi") throw new Error(`unknown profile ${id}`);
+      state.activeProfile = id;
+      save();
+    },
+    resetActiveProfile() {
+      const id = state.activeProfile || "kriti";
+      const keep = { onboarded: state.profiles[id].onboarded,
+                     migrations: state.profiles[id].migrations };
+      state.profiles[id] = { ...defaultProfile(keep.onboarded), migrations: keep.migrations };
+      save();
+    },
+    replace(next) {
+      const validated = migrateState(validateState(next)); // throws before touching state
+      state = validated;
+      save();
+    },
     getWeight(dayId, ex, sub = false) {
       const k = keyFor(dayId, ex.id, sub);
-      return k in state.weights ? state.weights[k] : ex.load.value;
+      return k in profile().weights ? profile().weights[k] : ex.load.value;
     },
     setWeight(dayId, exerciseId, value, sub = false) {
-      state.weights[keyFor(dayId, exerciseId, sub)] = value;
+      profile().weights[keyFor(dayId, exerciseId, sub)] = value;
       save();
     },
     getGoal(dayId, ex, sub = false) {
       const k = keyFor(dayId, ex.id, sub);
-      if (!state.goals[k]) { state.goals[k] = initGoal(ex); save(); }
-      return state.goals[k];
+      if (!profile().goals[k]) { profile().goals[k] = initGoal(ex); save(); }
+      return profile().goals[k];
     },
     setGoal(dayId, exerciseId, goal, sub = false) {
-      state.goals[keyFor(dayId, exerciseId, sub)] = goal;
+      profile().goals[keyFor(dayId, exerciseId, sub)] = goal;
       save();
     },
   };
 }
 
-export function validateState(obj) {
+function validateProfile(obj, onboardedDefault, tolerant, label) {
+  const out = defaultProfile(onboardedDefault);
+  if (obj === undefined) return out;
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    if (tolerant) return out;
+    throw new Error(`Import failed: ${label} must be an object`);
+  }
+  for (const k of OBJECT_FIELDS) {
+    if (obj[k] === undefined) continue;
+    if (typeof obj[k] !== "object" || obj[k] === null || Array.isArray(obj[k])) {
+      if (!tolerant) throw new Error(`Import failed: ${k} must be an object`);
+      continue;
+    }
+    out[k] = structuredClone(obj[k]);
+  }
+  for (const k of ARRAY_FIELDS) {
+    if (obj[k] === undefined) continue;
+    if (!Array.isArray(obj[k])) {
+      if (!tolerant) throw new Error(`Import failed: ${k} must be an array`);
+      continue;
+    }
+    out[k] = structuredClone(obj[k]);
+  }
+  for (const k of ["inProgress", "pendingRepFloor"]) {
+    if (obj[k] === undefined) continue;
+    if (obj[k] !== null && typeof obj[k] !== "object") {
+      if (!tolerant) throw new Error(`Import failed: ${k} must be an object or null`);
+      continue;
+    }
+    out[k] = structuredClone(obj[k]);
+  }
+  if (obj.onboarded !== undefined) {
+    if (typeof obj.onboarded !== "boolean") {
+      if (!tolerant) throw new Error("Import failed: onboarded must be a boolean");
+    } else out.onboarded = obj.onboarded;
+  }
+  return out;
+}
+
+// Accepts v1 (legacy single-profile) and v2 (profiles). Always returns v2.
+// tolerant: salvage parseable namespaces field-by-field (load path);
+// strict: any bad shape throws (import path), state untouched by caller.
+export function validateState(obj, { tolerant = false, legacyImport = false } = {}) {
   if (!obj || typeof obj !== "object" || Array.isArray(obj))
     throw new Error("Import failed: not a state object");
-  if (!Number.isInteger(obj.version) || obj.version !== 1)
-    throw new Error("Import failed: unsupported version (need version 1)");
-  const base = defaultState();
-  for (const k of ["weights", "goals", "substitutions", "balanceConfirmed", "rpeFlags", "noRotationFlags", "migrations"]) {
-    if (obj[k] !== undefined && (typeof obj[k] !== "object" || obj[k] === null || Array.isArray(obj[k])))
-      throw new Error(`Import failed: ${k} must be an object`);
+  if (!Number.isInteger(obj.version) || (obj.version !== 1 && obj.version !== 2))
+    throw new Error("Import failed: unsupported version (need version 1 or 2)");
+  if (obj.soundOn !== undefined && typeof obj.soundOn !== "boolean" && !tolerant)
+    throw new Error("Import failed: soundOn must be a boolean");
+  const soundOn = typeof obj.soundOn === "boolean" ? obj.soundOn : true;
+  let kriti, rafi, activeProfile;
+  if (obj.version === 2) {
+    const profiles = obj.profiles;
+    if ((!profiles || typeof profiles !== "object" || Array.isArray(profiles)) && !tolerant)
+      throw new Error("Import failed: profiles must be an object");
+    kriti = validateProfile(profiles?.kriti, false, tolerant, "profiles.kriti");
+    rafi = validateProfile(profiles?.rafi, true, tolerant, "profiles.rafi");
+    rafi.onboarded = true; // Rafi never sees onboarding (by construction)
+    if (obj.activeProfile === null || obj.activeProfile === "kriti" || obj.activeProfile === "rafi")
+      activeProfile = obj.activeProfile;
+    else if (tolerant) activeProfile = null;
+    else throw new Error("Import failed: activeProfile must be kriti, rafi or null");
+  } else {
+    // v1: top-level fields are Kriti's, verbatim. A profiles.rafi left by a
+    // v7 rollback round-trip is preserved on load; a legacy IMPORT resets
+    // Rafi per spec §6 (caller warns).
+    kriti = validateProfile(obj, false, tolerant, "state");
+    rafi = legacyImport ? defaultProfile(true)
+      : validateProfile(obj.profiles?.rafi, true, tolerant, "profiles.rafi");
+    rafi.onboarded = true;
+    activeProfile = "kriti";
   }
-  for (const k of ["history", "restExitLog", "skips", "partials"]) {
-    if (obj[k] !== undefined && !Array.isArray(obj[k]))
-      throw new Error(`Import failed: ${k} must be an array`);
-  }
-  if (obj.inProgress !== undefined && obj.inProgress !== null && typeof obj.inProgress !== "object")
-    throw new Error("Import failed: inProgress must be an object or null");
-  for (const k of ["soundOn", "onboarded"]) {
-    if (obj[k] !== undefined && typeof obj[k] !== "boolean")
-      throw new Error(`Import failed: ${k} must be a boolean`);
-  }
-  if (obj.pendingRepFloor !== undefined && obj.pendingRepFloor !== null && typeof obj.pendingRepFloor !== "object")
-    throw new Error("Import failed: pendingRepFloor must be an object or null");
-  return { ...base, ...structuredClone(obj), version: 1 };
+  return syncMirrors({ version: 2, activeProfile, soundOn, profiles: { kriti, rafi } });
 }
 
 export const exportState = (state) => JSON.stringify(validateState(state), null, 2);
@@ -433,5 +531,5 @@ export const exportState = (state) => JSON.stringify(validateState(state), null,
 export function importState(text) {
   let obj;
   try { obj = JSON.parse(text); } catch { throw new Error("Import failed: not valid JSON"); }
-  return validateState(obj);
+  return validateState(obj, { legacyImport: obj?.version === 1 });
 }

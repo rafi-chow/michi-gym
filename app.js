@@ -40,7 +40,18 @@ const HOWTO = {
   "Seated row machine": "https://www.instagram.com/reel/DgYYQMPS9hH/",
   "Smith hip thrust": "https://www.youtube.com/shorts/7BVIyl4z-88",
   "Smith split squat": "https://www.youtube.com/shorts/UxakEBOnfsk",
-  "Tricep extension machine": "https://www.youtube.com/shorts/oy_AZhjxcMs"
+  "Tricep extension machine": "https://www.youtube.com/shorts/oy_AZhjxcMs",
+  "Assisted pull-up machine": "https://www.youtube.com/embed/sXpRryVEPNY",
+  "Lateral raise machine": "https://www.youtube.com/embed/0FUpcwj_1z4",
+  "Shoulder press machine": "https://www.youtube.com/embed/Wqq43dKW1TU",
+  "Seated row": "https://www.instagram.com/reel/DgYYQMPS9hH/",
+  "Chest press": "https://www.instagram.com/reel/DIXQIGEh9Ux/",
+  "Pec deck fly": "https://www.youtube.com/shorts/a9vQ_hwIksU",
+  "Leg curl": "https://www.youtube.com/shorts/xdbEG3xGLI8",
+  "Cable pushdown": "https://www.youtube.com/shorts/d4dHqujIyX4",
+  "Cable row": "https://www.youtube.com/shorts/D49-5l63TUE",
+  "Cable rear-delt fly": "https://www.youtube.com/shorts/H5UxZFl0lgk",
+  "Dumbbell shoulder press": "https://www.youtube.com/embed/rO_iEImwHyo"
 };
 
 const howToUrl = (ex) =>
@@ -99,7 +110,7 @@ document.addEventListener("click", (e) => {
 
 let routine = null;
 let person = null;
-let session = store.state.inProgress; // resumed session or null
+let session = store.state.activeProfile ? store.profile.inProgress : null;
 let restTimer = null;
 let wakeLock = null;
 let celebrateNext = false;
@@ -111,18 +122,18 @@ const dayById = (id) => person.days.find((d) => d.id === id);
 const todayDay = () => person.days.find((d) => d.weekday === new Date().getDay()) || null;
 
 function persistSession() {
-  store.state.inProgress = session;
+  store.profile.inProgress = session;
   store.save();
 }
 function clearSession() {
   session = null;
-  store.state.inProgress = null;
-  store.state.substitutions = {};
+  store.profile.inProgress = null;
+  store.profile.substitutions = {};
   store.save();
 }
 
 function newSession(dayId) {
-  store.state.substitutions = {};
+  store.profile.substitutions = {};
   session = {
     day: dayId, exerciseIdx: 0, setIdx: 0, side: null, restEndTs: null,
     phase: "exercise", entries: {}, currentSets: [], advances: [], repFloorFired: {},
@@ -169,7 +180,7 @@ function tick(el, dir) {
 
 // Effective exercise (substitution applied). Returns {ex, isSub, base}
 function effective(day, base) {
-  const subName = store.state.substitutions[keyFor(day.id, base.id)];
+  const subName = store.profile.substitutions[keyFor(day.id, base.id)];
   if (subName && base.sub && base.sub.name === subName) {
     return { ex: { ...base.sub, id: base.id }, isSub: true, base };
   }
@@ -184,25 +195,49 @@ function goalText(ex, goal) {
 function weightText(ex, weight) {
   if (ex.load.kind === "bodyweight" && !(weight > 0)) return "bodyweight";
   if (weight === null || weight === undefined) return ex.load.label;
-  const suffix = ex.load.kind === "per-hand" || (ex.progression.type === "load-first" && weight > 0)
+  const suffix = ex.load.kind === "assist" ? " lb assist"
+    : ex.load.kind === "per-hand" || (ex.progression.type === "load-first" && weight > 0)
     ? " lb / hand" : ex.load.kind === "smith-plates" ? " lb plates" : " lb";
   return `${weight}${suffix}`;
 }
 
 function weightSuffix(ex, weight) {
   if (ex.load.kind === "bodyweight" && !(weight > 0) && !ex.weightStep) return "bodyweight";
+  if (ex.load.kind === "assist") return "lb assist";
   if (ex.load.kind === "per-hand" || (ex.progression.type === "load-first" && weight > 0)) return "lb / hand";
   if (ex.load.kind === "smith-plates") return "lb plates";
   return "lb";
 }
 
 // ---------- screens ----------
+function renderPicker() {
+  stopRest(); stopOnboarding();
+  app.innerHTML = `
+    <div class="display">🦋</div>
+    <div class="profile-picker">
+      <button class="profile-card" id="pick-kriti">Michi 🦋</button>
+      <button class="profile-card" id="pick-rafi">Rafi</button>
+    </div>`;
+  document.getElementById("pick-kriti").onclick = () => selectProfile("kriti");
+  document.getElementById("pick-rafi").onclick = () => selectProfile("rafi");
+}
+
+function selectProfile(id) {
+  store.setActiveProfile(id);
+  person = routine.people.find((p) => p.id === id);
+  session = store.profile.inProgress;
+  document.getElementById("repfloor-modal")?.remove();
+  if (!store.profile.onboarded) renderOnboarding("welcome");
+  else renderWelcome();
+  if (store.profile.pendingRepFloor) renderRepFloorModal();
+}
+
 function renderWelcome() {
   stopRest(); stopOnboarding();
   const t = todayDay();
   const inProg = session && dayById(session.day);
   app.innerHTML = `
-    <div class="display">hello ${esc(person.displayName)} 🦋</div>
+    <button class="display greeting" id="switch-profile" aria-label="Switch profile">hello ${esc(person.displayName)} 🦋</button>
     <div class="press-anim" data-testid="barbell-animation" role="img" aria-label="Michi pumping a barbell overhead">
       <img draggable="false" class="frame-down" src="assets/michi-press-down.webp" alt="">
       <img draggable="false" class="frame-up" src="assets/michi-press-up.webp" alt="">
@@ -212,6 +247,7 @@ function renderWelcome() {
     ${t ? `<button class="primary" id="start-today">Start ${esc(t.name)}</button>` : ""}
     <button id="view-routine">Routine</button>
     <button id="setup">Setup</button>`;
+  document.getElementById("switch-profile").onclick = renderPicker;
   document.getElementById("view-routine").onclick = renderRoutine;
   document.getElementById("setup").onclick = renderSetup;
   const st = document.getElementById("start-today");
@@ -273,7 +309,7 @@ function renderExercise() {
   const floor = repFloorValue(ex, goal);
   const target = Math.min(cap, Math.max(floor,
     ex.unit === "seconds" ? goal.goalSeconds : goal.goalReps));
-  const last = lastSetsFor(store.state.history,
+  const last = lastSetsFor(store.profile.history,
     { dayId: day.id, exerciseId: base.id, substituted: isSub, unit: ex.unit });
   const lastText = !last ? "" : ex.unit === "seconds"
     ? `Last: ${last.sets.map((v) => `${v}s`).join(", ")}`
@@ -316,7 +352,7 @@ function renderExercise() {
     <div class="ex-links">
       <a class="howto" id="howto" href="${esc(howToUrl(ex))}" target="_blank" rel="noopener">How to ▶</a>
       <details id="ex-details">
-        <summary>Form &amp; swap</summary>
+        <summary>Swap</summary>
         <div class="details-body">
           ${isSub ? '<span class="chip">sub</span>' : ""}${base.optional ? '<span class="chip">optional</span>' : ""}
           <p class="cue">${esc(ex.cue)}</p>
@@ -371,8 +407,8 @@ function renderExercise() {
   document.getElementById("end-early").onclick = () => endEarly();
   document.getElementById("sub-btn").onclick = () => {
     const k = keyFor(day.id, base.id);
-    if (isSub) delete store.state.substitutions[k];
-    else store.state.substitutions[k] = base.sub.name;
+    if (isSub) delete store.profile.substitutions[k];
+    else store.profile.substitutions[k] = base.sub.name;
     store.save();
     session.currentSets = []; session.setIdx = 0; session.side = null;
     persistSession(); renderExercise();
@@ -384,7 +420,10 @@ function renderExercise() {
 // persisted so a reload re-shows the popup instead of bypassing it.
 function repFloorPending({ day, base, ex, isSub, goal, weight, variation, continuation }) {
   let message, button;
-  if (variation) {
+  if (ex.load.kind === "assist" && typeof weight === "number") {
+    message = `Below the minimum — need more help. Assist up to ${weight} lb. You've got this.`;
+    button = "Got it — more help";
+  } else if (variation) {
     message = `Below the minimum — too heavy for now. Easier: ${variation}. You've got this.`;
     button = "Got it";
   } else if (typeof weight === "number") {
@@ -404,7 +443,7 @@ function repFloorPending({ day, base, ex, isSub, goal, weight, variation, contin
 }
 
 function renderRepFloorModal() {
-  const pending = store.state.pendingRepFloor;
+  const pending = store.profile.pendingRepFloor;
   if (!pending || document.getElementById("repfloor-modal")) return;
   stopRest();
   const overlay = document.createElement("div");
@@ -426,18 +465,18 @@ function renderRepFloorModal() {
   document.getElementById("repfloor-ack").focus();
 }
 function repFloorEscape(e) {
-  if (store.state.pendingRepFloor && e.key === "Escape") e.preventDefault();
+  if (store.profile.pendingRepFloor && e.key === "Escape") e.preventDefault();
 }
 function repFloorPopstate() {
-  if (store.state.pendingRepFloor) renderRepFloorModal();
+  if (store.profile.pendingRepFloor) renderRepFloorModal();
 }
 
 function acknowledgeRepFloor() {
-  const pending = store.state.pendingRepFloor;
+  const pending = store.profile.pendingRepFloor;
   if (!pending) return;
   store.setGoal(pending.dayId, pending.exerciseId, pending.goal, pending.isSub);
   store.setWeight(pending.dayId, pending.exerciseId, pending.weight, pending.isSub);
-  store.state.pendingRepFloor = null;
+  store.profile.pendingRepFloor = null;
   store.save();
   document.removeEventListener("keydown", repFloorEscape, true);
   window.removeEventListener("popstate", repFloorPopstate);
@@ -483,7 +522,7 @@ function completeSet(reps) {
       !session.repFloorFired?.[firedKey]) {
     session.repFloorFired = { ...(session.repFloorFired || {}), [firedKey]: true };
     const a = repFloorAction({ ex, goal, weight });
-    store.state.pendingRepFloor = repFloorPending({
+    store.profile.pendingRepFloor = repFloorPending({
       day, base, ex, isSub, goal: a.goal, weight: a.weight,
       variation: a.variation, continuation,
     });
@@ -519,7 +558,7 @@ function stopRest() {
 function finishRest(earlyExit) {
   const { base } = currentContext();
   if (earlyExit) {
-    store.state.restExitLog.push({ ts: Date.now(), exerciseId: base.id });
+    store.profile.restExitLog.push({ ts: Date.now(), exerciseId: base.id });
     store.save();
   }
   stopRest();
@@ -658,12 +697,12 @@ function renderToggle() {
 function finishExercise(flags) {
   const { day, base, ex, isSub, goal, weight } = currentContext();
   const date = todayStr();
-  if (flags.balance !== undefined) store.state.balanceConfirmed[base.id] = !!flags.balance;
-  if (flags.rpe !== undefined) store.state.rpeFlags[`${date}:${base.id}`] = !!flags.rpe;
-  if (flags.noRotation !== undefined) store.state.noRotationFlags[`${date}:${base.id}`] = !!flags.noRotation;
-  if (flags.balance === undefined && store.state.balanceConfirmed[base.id]) flags.balance = true;
+  if (flags.balance !== undefined) store.profile.balanceConfirmed[base.id] = !!flags.balance;
+  if (flags.rpe !== undefined) store.profile.rpeFlags[`${date}:${base.id}`] = !!flags.rpe;
+  if (flags.noRotation !== undefined) store.profile.noRotationFlags[`${date}:${base.id}`] = !!flags.noRotation;
+  if (flags.balance === undefined && store.profile.balanceConfirmed[base.id]) flags.balance = true;
 
-  const prior = countPriorCompleted(store.state.history, base.id);
+  const prior = countPriorCompleted(store.profile.history, base.id);
   const firedKey = `${day.id}:${base.id}:${isSub ? "sub" : "main"}`;
   const result = applyProgression({
     ex, goal, weight, sets: session.currentSets, flags, priorCompleted: prior,
@@ -677,7 +716,7 @@ function finishExercise(flags) {
   // Rep-floor at session end (strikes / fallback): blocking popup before
   // next exercise; goal/weight persist only on acknowledgment.
   if (result.repFloor) {
-    store.state.pendingRepFloor = repFloorPending({
+    store.profile.pendingRepFloor = repFloorPending({
       day, base, ex, isSub, goal: result.goal, weight: result.weight,
       variation: result.repFloor.variation,
       continuation: { type: "finish", entry, note: result.note, capable: result.capable },
@@ -691,7 +730,7 @@ function finishExercise(flags) {
   store.setGoal(day.id, base.id, result.goal, isSub);
   if (result.weight !== weight) store.setWeight(day.id, base.id, result.weight, isSub);
   if (ex.progression.type === "load-first" && result.weight !== weight)
-    delete store.state.balanceConfirmed[base.id];
+    delete store.profile.balanceConfirmed[base.id];
   store.save();
   finalizeEntry(entry, result.note, result.capable);
 }
@@ -705,7 +744,7 @@ function finalizeEntry(entry, note, capable) {
 
 function skipExercise() {
   const { day, base, ex, isSub, weight } = currentContext();
-  store.state.skips.push({ date: todayStr(), exerciseId: base.id });
+  store.profile.skips.push({ date: todayStr(), exerciseId: base.id });
   store.save();
   session.entries[base.id] = {
     exerciseId: base.id, name: ex.name, sets: [...session.currentSets],
@@ -720,6 +759,7 @@ function advanceExercise() {
   session.setIdx = 0; session.side = null; session.currentSets = [];
   session.restEndTs = null;
   if (session.exerciseIdx >= day.exercises.length) {
+    if (!day.finisher) return completeSession(false);
     session.phase = "finisher"; persistSession(); return renderFinisher();
   }
   session.phase = "exercise"; persistSession(); renderExercise();
@@ -727,6 +767,7 @@ function advanceExercise() {
 
 function renderFinisher() {
   const day = dayById(session.day);
+  if (!day.finisher) return completeSession(false);
   session.phase = "finisher"; persistSession();
   app.innerHTML = `
     ${burstHtml()}
@@ -747,7 +788,7 @@ function recordHistory() {
     exerciseId: e.exerciseId, sets: e.sets, unit: e.unit,
     weight: e.weight, substituted: e.substituted, skipped: e.skipped,
   }));
-  store.state.history.push({ date: todayStr(), day: session.day, entries });
+  store.profile.history.push({ date: todayStr(), day: session.day, entries });
 }
 
 function completeSession(partial) {
@@ -757,7 +798,7 @@ function completeSession(partial) {
   };
   recordHistory();
   if (partial) {
-    store.state.partials.push({
+    store.profile.partials.push({
       date: todayStr(), day: session.day,
       completedExerciseIds: summary.entries.filter((e) => !e.skipped).map((e) => e.exerciseId),
     });
@@ -811,6 +852,7 @@ function renderSetup() {
       <button id="import-btn">Import</button>
     </div>
     <p class="muted" id="backup-msg"></p>
+    <button id="switch-profile-setup">Switch profile (${esc(person.displayName)})</button>
     <button id="sound-toggle">Sound: ${store.state.soundOn ? "On 🔊" : "Off 🔇"}</button>
     <button id="replay-onboarding">How it works ▶</button>
     <button id="update-app">Update app</button>
@@ -822,12 +864,16 @@ function renderSetup() {
     text.value = exportState(store.state);
     msg.textContent = "Copy it somewhere safe.";
   };
+  document.getElementById("switch-profile-setup").onclick = renderPicker;
   document.getElementById("import-btn").onclick = () => {
     try {
+      const legacy = JSON.parse(text.value)?.version === 1;
+      if (legacy && !confirm("Old backup: Rafi progress will reset. Import?")) return;
       store.replace(importState(text.value));
-      session = store.state.inProgress;
-      msg.textContent = "Import complete ✓";
-      if (store.state.pendingRepFloor) renderRepFloorModal();
+      person = routine.people.find((p) => p.id === store.state.activeProfile) || person;
+      session = store.profile.inProgress;
+      msg.textContent = legacy ? "Import complete — Rafi progress reset ✓" : "Import complete ✓";
+      if (store.profile.pendingRepFloor) renderRepFloorModal();
     } catch (err) {
       msg.textContent = err.message;
     }
@@ -850,8 +896,9 @@ function renderSetup() {
     location.reload();
   };
   document.getElementById("reset-progress").onclick = () => {
-    if (!confirm("Reset all progress?")) return;
-    localStorage.removeItem(STORAGE_KEY);
+    if (!confirm(`Reset ${person.displayName} progress?`)) return;
+    store.resetActiveProfile();
+    session = null;
     location.reload();
   };
   document.getElementById("back").onclick = renderWelcome;
@@ -928,7 +975,7 @@ function renderOnboarding(returnTo = "welcome") {
   }
   function finish() {
     stopOnboarding();
-    store.state.onboarded = true;
+    store.profile.onboarded = true;
     store.save();
     if (returnTo === "setup") renderSetup(); else renderWelcome();
   }
@@ -992,10 +1039,10 @@ function renderOnboarding(returnTo = "welcome") {
 async function boot() {
   const res = await fetch("routine-kriti.json");
   routine = await res.json();
-  person = routine.people.find((p) => p.days.length) || routine.people[0];
+  person = routine.people.find((p) => p.id === store.state.activeProfile) || routine.people[0];
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  window.__michi = { store, get session() { return session; }, routine,
+  window.__michi = { store, get session() { return session; }, get person() { return person; }, routine,
     get audioCreated() { return !!audioCtx; } };
   new MutationObserver(() => {
     // Restart screen-in in a separate task: the old remove/offsetWidth/add
@@ -1007,9 +1054,10 @@ async function boot() {
     ch.port1.onmessage = () => app.classList.add("screen-in");
     ch.port2.postMessage(null);
   }).observe(app, { childList: true });
-  if (!store.state.onboarded) renderOnboarding("welcome");
+  if (!store.state.activeProfile) renderPicker();
+  else if (!store.profile.onboarded) renderOnboarding("welcome");
   else renderWelcome();
-  if (store.state.pendingRepFloor) renderRepFloorModal();
+  if (store.state.activeProfile && store.profile.pendingRepFloor) renderRepFloorModal();
   preloadImages(["assets/michi-rest-butterfly.webp", "assets/michi-done.webp"]);
 }
 boot();

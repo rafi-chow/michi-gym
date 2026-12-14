@@ -1449,7 +1449,1220 @@
       "id": "rafi",
       "name": "Rafi",
       "displayName": "Rafi",
-      "days": []
+      "days": [
+        {
+          "id": "monday",
+          "weekday": 1,
+          "name": "Monday",
+          "title": "Pull + push + arms",
+          "exercises": [
+            {
+              "id": "mon-assisted-pullup",
+              "name": "Assisted pull-up machine",
+              "image": "assets/assisted-pullup-machine.webp",
+              "imageNote": "assisted-pullup-machine illustration",
+              "sets": 3,
+              "repRange": [
+                6,
+                8
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "assist",
+                "value": 70,
+                "unit": "lb",
+                "label": "70 lb assist — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 120,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Full hang to chin over, no swing",
+              "sub": {
+                "name": "Lat pulldown",
+                "image": "assets/lat-pulldown.webp",
+                "imageNote": "lat-pulldown illustration",
+                "sets": 3,
+                "repRange": [
+                  6,
+                  8
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 85,
+                  "unit": "lb",
+                  "label": "85 lb"
+                },
+                "weightStep": 5,
+                "cue": "Bar to upper chest, ribs down",
+                "restSec": 120,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "mon-seated-row",
+              "name": "Seated row",
+              "image": "assets/seated-row.webp",
+              "imageNote": "seated-row illustration",
+              "sets": 3,
+              "repRange": [
+                8,
+                10
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 70,
+                "unit": "lb",
+                "label": "70 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Chest tall, elbows back, squeeze",
+              "sub": {
+                "name": "Cable row",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 3,
+                "repRange": [
+                  8,
+                  10
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 70,
+                  "unit": "lb",
+                  "label": "70 lb"
+                },
+                "weightStep": 5,
+                "cue": "Chest tall, elbows back, squeeze",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "mon-chest-press",
+              "name": "Chest press",
+              "image": "assets/chest-press.webp",
+              "imageNote": "chest-press illustration",
+              "sets": 3,
+              "repRange": [
+                8,
+                10
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 90,
+                "unit": "lb",
+                "label": "90 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Handles at mid-chest, controlled return",
+              "sub": {
+                "name": "Pec deck fly",
+                "image": "assets/pec-deck.webp",
+                "imageNote": "pec-deck illustration",
+                "sets": 3,
+                "repRange": [
+                  8,
+                  10
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 70,
+                  "unit": "lb",
+                  "label": "70 lb"
+                },
+                "weightStep": 5,
+                "cue": "Soft elbows, stretch + squeeze",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "mon-lateral-raise",
+              "name": "Lateral raise machine",
+              "image": "assets/lateral-raise-machine.webp",
+              "imageNote": "lateral-raise-machine illustration",
+              "sets": 4,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 30,
+                "unit": "lb",
+                "label": "30 lb pin — calibration start (pin step assumed 5 lb; cable sub if pin steps bigger)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Lead elbows, stop at shoulder height",
+              "sub": {
+                "name": "Cable lateral raise",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 4,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 15,
+                  "unit": "lb",
+                  "label": "15 lb"
+                },
+                "weightStep": 5,
+                "cue": "Lead elbows, stop at shoulder height",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "mon-rear-delt-fly",
+              "name": "Rear-delt fly",
+              "image": "assets/pec-deck.webp",
+              "imageNote": "pec-deck illustration",
+              "sets": 2,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 50,
+                "unit": "lb",
+                "label": "50 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Soft elbows, open wide, pause",
+              "sub": {
+                "name": "Cable rear-delt fly",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 15,
+                  "unit": "lb",
+                  "label": "15 lb"
+                },
+                "weightStep": 5,
+                "cue": "Soft elbows, open wide, pause",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "mon-bicep-curl",
+              "name": "Bicep curl machine",
+              "image": "assets/bicep-curl-machine.webp",
+              "imageNote": "bicep-curl-machine illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 50,
+                "unit": "lb",
+                "label": "50 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Full stretch, no shoulder swing",
+              "sub": {
+                "name": "Cable curl",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 30,
+                  "unit": "lb",
+                  "label": "30 lb"
+                },
+                "weightStep": 5,
+                "cue": "Elbows pinned, full stretch",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "mon-tricep-extension",
+              "name": "Tricep extension machine",
+              "image": "assets/tricep-extension-machine.webp",
+              "imageNote": "tricep-extension-machine illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 60,
+                "unit": "lb",
+                "label": "60 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Elbows pinned, lock out",
+              "sub": {
+                "name": "Cable pushdown",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 50,
+                  "unit": "lb",
+                  "label": "50 lb"
+                },
+                "weightStep": 5,
+                "cue": "Elbows pinned, lock out",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "wednesday",
+          "weekday": 3,
+          "name": "Wednesday",
+          "title": "Back + chest + legs",
+          "exercises": [
+            {
+              "id": "wed-lat-pulldown",
+              "name": "Lat pulldown",
+              "image": "assets/lat-pulldown.webp",
+              "imageNote": "lat-pulldown illustration",
+              "sets": 3,
+              "repRange": [
+                8,
+                10
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 85,
+                "unit": "lb",
+                "label": "85 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Bar to upper chest, ribs down",
+              "sub": {
+                "name": "Assisted pull-up machine",
+                "image": "assets/assisted-pullup-machine.webp",
+                "imageNote": "assisted-pullup-machine illustration",
+                "sets": 3,
+                "repRange": [
+                  8,
+                  10
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "assist",
+                  "value": 70,
+                  "unit": "lb",
+                  "label": "70 lb assist"
+                },
+                "weightStep": 5,
+                "cue": "Full hang to chin over, no swing",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "wed-chest-press",
+              "name": "Chest press",
+              "image": "assets/chest-press.webp",
+              "imageNote": "chest-press illustration",
+              "sets": 3,
+              "repRange": [
+                8,
+                10
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 90,
+                "unit": "lb",
+                "label": "90 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Handles at mid-chest, controlled return",
+              "sub": {
+                "name": "Pec deck fly",
+                "image": "assets/pec-deck.webp",
+                "imageNote": "pec-deck illustration",
+                "sets": 3,
+                "repRange": [
+                  8,
+                  10
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 70,
+                  "unit": "lb",
+                  "label": "70 lb"
+                },
+                "weightStep": 5,
+                "cue": "Soft elbows, stretch + squeeze",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "wed-leg-press",
+              "name": "Leg press",
+              "image": "assets/leg-press.webp",
+              "imageNote": "leg-press illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 110,
+                "unit": "lb",
+                "label": "110 lb — calibration start"
+              },
+              "weightStep": 10,
+              "restSec": 120,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Feet high, knees track toes, no lockout slam",
+              "sub": {
+                "name": "Smith split squat",
+                "image": "assets/smith-split-squat.webp",
+                "imageNote": "smith-split-squat illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "smith-plates",
+                  "value": 0,
+                  "unit": "lb",
+                  "label": "empty Smith bar (plates +0 lb)"
+                },
+                "weightStep": 5,
+                "cue": "Long stride, slight lean, front heel",
+                "restSec": 120,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "wed-leg-curl",
+              "name": "Leg curl",
+              "image": "assets/leg-curl.webp",
+              "imageNote": "leg-curl illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 70,
+                "unit": "lb",
+                "label": "70 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Hips down, full curl, slow return",
+              "sub": {
+                "name": "Dumbbell Romanian deadlift",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "per-hand",
+                  "value": 40,
+                  "unit": "lb",
+                  "label": "40 lb per hand"
+                },
+                "weightStep": 5,
+                "cue": "Hips back, flat back, DBs skim thighs",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "wed-lateral-raise",
+              "name": "Lateral raise machine",
+              "image": "assets/lateral-raise-machine.webp",
+              "imageNote": "lateral-raise-machine illustration",
+              "sets": 4,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 30,
+                "unit": "lb",
+                "label": "30 lb pin — calibration start (pin step assumed 5 lb; cable sub if pin steps bigger)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Lead elbows, stop at shoulder height",
+              "sub": {
+                "name": "Cable lateral raise",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 4,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 15,
+                  "unit": "lb",
+                  "label": "15 lb"
+                },
+                "weightStep": 5,
+                "cue": "Lead elbows, stop at shoulder height",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "wed-rear-delt-fly",
+              "name": "Rear-delt fly",
+              "image": "assets/pec-deck.webp",
+              "imageNote": "pec-deck illustration",
+              "sets": 2,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 50,
+                "unit": "lb",
+                "label": "50 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Soft elbows, open wide, pause",
+              "sub": {
+                "name": "Cable rear-delt fly",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 15,
+                  "unit": "lb",
+                  "label": "15 lb"
+                },
+                "weightStep": 5,
+                "cue": "Soft elbows, open wide, pause",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "wed-cable-curl",
+              "name": "Cable curl",
+              "image": "assets/cable-station.webp",
+              "imageNote": "cable-station illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 30,
+                "unit": "lb",
+                "label": "30 lb — calibration start"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Elbows pinned, full stretch",
+              "sub": {
+                "name": "Bicep curl machine",
+                "image": "assets/bicep-curl-machine.webp",
+                "imageNote": "bicep-curl-machine illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 50,
+                  "unit": "lb",
+                  "label": "50 lb"
+                },
+                "weightStep": 5,
+                "cue": "Full stretch, no shoulder swing",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "wed-cable-pushdown",
+              "name": "Cable pushdown",
+              "image": "assets/cable-station.webp",
+              "imageNote": "cable-station illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 50,
+                "unit": "lb",
+                "label": "50 lb — calibration start"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Elbows pinned, lock out",
+              "sub": {
+                "name": "Tricep extension machine",
+                "image": "assets/tricep-extension-machine.webp",
+                "imageNote": "tricep-extension-machine illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 60,
+                  "unit": "lb",
+                  "label": "60 lb"
+                },
+                "weightStep": 5,
+                "cue": "Elbows pinned, lock out",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "friday",
+          "weekday": 5,
+          "name": "Friday",
+          "title": "Pull + shoulders + arms",
+          "exercises": [
+            {
+              "id": "fri-assisted-pullup",
+              "name": "Assisted pull-up machine",
+              "image": "assets/assisted-pullup-machine.webp",
+              "imageNote": "assisted-pullup-machine illustration",
+              "sets": 3,
+              "repRange": [
+                6,
+                8
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "assist",
+                "value": 70,
+                "unit": "lb",
+                "label": "70 lb assist — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 120,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Full hang to chin over, no swing",
+              "sub": {
+                "name": "Lat pulldown",
+                "image": "assets/lat-pulldown.webp",
+                "imageNote": "lat-pulldown illustration",
+                "sets": 3,
+                "repRange": [
+                  6,
+                  8
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 85,
+                  "unit": "lb",
+                  "label": "85 lb"
+                },
+                "weightStep": 5,
+                "cue": "Bar to upper chest, ribs down",
+                "restSec": 120,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "fri-seated-row",
+              "name": "Seated row",
+              "image": "assets/seated-row.webp",
+              "imageNote": "seated-row illustration",
+              "sets": 3,
+              "repRange": [
+                8,
+                10
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 70,
+                "unit": "lb",
+                "label": "70 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Chest tall, elbows back, squeeze",
+              "sub": {
+                "name": "Cable row",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 3,
+                "repRange": [
+                  8,
+                  10
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 70,
+                  "unit": "lb",
+                  "label": "70 lb"
+                },
+                "weightStep": 5,
+                "cue": "Chest tall, elbows back, squeeze",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "fri-pec-deck",
+              "name": "Pec deck fly",
+              "image": "assets/pec-deck.webp",
+              "imageNote": "pec-deck illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 70,
+                "unit": "lb",
+                "label": "70 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Soft elbows, stretch + squeeze",
+              "sub": {
+                "name": "Chest press",
+                "image": "assets/chest-press.webp",
+                "imageNote": "chest-press illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 90,
+                  "unit": "lb",
+                  "label": "90 lb"
+                },
+                "weightStep": 5,
+                "cue": "Handles at mid-chest, controlled return",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "fri-shoulder-press",
+              "name": "Shoulder press machine",
+              "image": "assets/shoulder-press-machine.webp",
+              "imageNote": "shoulder-press-machine illustration",
+              "sets": 2,
+              "repRange": [
+                8,
+                10
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 50,
+                "unit": "lb",
+                "label": "50 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 90,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Handles at ear height, ribs down",
+              "sub": {
+                "name": "Dumbbell shoulder press",
+                "image": "assets/dumbbell-bench.webp",
+                "imageNote": "dumbbell-bench illustration",
+                "sets": 2,
+                "repRange": [
+                  8,
+                  10
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "per-hand",
+                  "value": 30,
+                  "unit": "lb",
+                  "label": "30 lb per hand"
+                },
+                "weightStep": 5,
+                "cue": "Ribs down, press overhead",
+                "restSec": 90,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "fri-lateral-raise",
+              "name": "Lateral raise machine",
+              "image": "assets/lateral-raise-machine.webp",
+              "imageNote": "lateral-raise-machine illustration",
+              "sets": 4,
+              "repRange": [
+                12,
+                15
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 30,
+                "unit": "lb",
+                "label": "30 lb pin — calibration start (pin step assumed 5 lb; cable sub if pin steps bigger)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Lead elbows, stop at shoulder height",
+              "sub": {
+                "name": "Cable lateral raise",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 4,
+                "repRange": [
+                  12,
+                  15
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 15,
+                  "unit": "lb",
+                  "label": "15 lb"
+                },
+                "weightStep": 5,
+                "cue": "Lead elbows, stop at shoulder height",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "fri-bicep-curl",
+              "name": "Bicep curl machine",
+              "image": "assets/bicep-curl-machine.webp",
+              "imageNote": "bicep-curl-machine illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 50,
+                "unit": "lb",
+                "label": "50 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Full stretch, no shoulder swing",
+              "sub": {
+                "name": "Cable curl",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 30,
+                  "unit": "lb",
+                  "label": "30 lb"
+                },
+                "weightStep": 5,
+                "cue": "Elbows pinned, full stretch",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            },
+            {
+              "id": "fri-tricep-extension",
+              "name": "Tricep extension machine",
+              "image": "assets/tricep-extension-machine.webp",
+              "imageNote": "tricep-extension-machine illustration",
+              "sets": 2,
+              "repRange": [
+                10,
+                12
+              ],
+              "unit": "reps",
+              "load": {
+                "kind": "stack",
+                "value": 60,
+                "unit": "lb",
+                "label": "60 lb pin — calibration start (pin step assumed 5 lb)"
+              },
+              "weightStep": 5,
+              "restSec": 60,
+              "restBetweenLegsSec": null,
+              "perSide": false,
+              "progression": {
+                "type": "double",
+                "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+              },
+              "optional": false,
+              "cue": "Elbows pinned, lock out",
+              "sub": {
+                "name": "Cable pushdown",
+                "image": "assets/cable-station.webp",
+                "imageNote": "cable-station illustration",
+                "sets": 2,
+                "repRange": [
+                  10,
+                  12
+                ],
+                "unit": "reps",
+                "load": {
+                  "kind": "stack",
+                  "value": 50,
+                  "unit": "lb",
+                  "label": "50 lb"
+                },
+                "weightStep": 5,
+                "cue": "Elbows pinned, lock out",
+                "restSec": 60,
+                "restBetweenLegsSec": null,
+                "perSide": false,
+                "progression": {
+                  "type": "double",
+                  "detail": "Double progression: initial goal = bottom of repRange; capable = every set actual reps >= goal reps (perSide: both sides); goal advances +1 rep per capable session to top of range, then weight += weightStep and goal resets to range bottom. Assist loads invert: capable at top reduces assistance by weightStep."
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
